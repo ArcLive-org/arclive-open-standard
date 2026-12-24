@@ -595,12 +595,30 @@ test('a change shown the first time an element is seen leaves both states, and o
   assert.deepEqual(made.atlas.world.changes.map((c) => [nameOf(made.atlas, c.element), c.enters]), [['envelope', undefined], ['ledger', true]]);
 });
 
-test('clothing ends only when the script says so (5.6)', () => {
-  const made = issueOf('INT. SHED - DAY\n\nOdette, in gloves, a key on her neck.\n\nINT. HALL - DAY\n\nOdette puts on a coat.\n', [
-    'E place p1 "SHED" heads=h1', 'E place p2 "HALL" heads=h2', 'E character od "Odette"', 'E clothing gl "gloves"', 'E clothing co "coat"', 'E thing key "key"',
-    'F gl worn_by is=od at=2 q="Odette, in gloves, a key on her neck."', 'F key worn_by is=od at=2 q="Odette, in gloves, a key on her neck."', 'C co worn_by to=od at=4 q="Odette puts on a coat."'].join('\n'));
-  assert.deepEqual(inScene(made.atlas, 2).sort(), ['HALL', 'Odette', 'coat', 'gloves', 'key']);
-  assert.equal(entry(made.atlas, 2, 'gloves')?.carried, true);
+test('new clothing adds to the old while story time runs on, and starts a new outfit after a break (5.6)', () => {
+  const lines = [
+    'E place p1 "SHED" heads=h1', 'E place p2 "HALL" heads=h2', 'E place p3 "CAR" heads=h3', 'E character od "Odette"', 'E clothing gl "gloves"', 'E clothing co "coat"', 'E thing key "key"',
+    'F gl worn_by is=od at=2 q="Odette, in gloves, a key on her neck."', 'F key worn_by is=od at=2 q="Odette, in gloves, a key on her neck."', 'C co worn_by to=od at=4 q="Odette puts on a coat."'].join('\n');
+  const pages = (time: string, more = '') => `INT. SHED - DAY\n\nOdette, in gloves, a key on her neck.\n\nINT. HALL - ${time}\n\nOdette puts on a coat.${more}\n\nINT. CAR - NIGHT\n\nOdette drives.\n`;
+  for (const time of ['CONTINUOUS', 'LATER', 'MOMENTS LATER', 'DAY - CONTINUOUS']) {
+    const on = issueOf(pages(time), lines);
+    assert.deepEqual(inScene(on.atlas, 2).sort(), ['HALL', 'Odette', 'coat', 'gloves', 'key'], time);
+    assert.equal(entry(on.atlas, 2, 'gloves')?.carried, true);
+    assert.deepEqual(inScene(on.atlas, 3).sort(), ['CAR', 'Odette', 'coat', 'gloves', 'key'], 'no clothing is named after the break, so the outfit stays');
+  }
+  // a break: the gloves end with no change recorded, and a key on a string is a thing, so it stays
+  const off = issueOf(pages('NIGHT'), lines);
+  assert.deepEqual([off.report.guard, inScene(off.atlas, 2).sort(), inScene(off.atlas, 3).sort()], [[], ['HALL', 'Odette', 'coat', 'key'], ['CAR', 'Odette', 'coat', 'key']]);
+  assert.deepEqual(off.atlas.world.changes.map((c) => [nameOf(off.atlas, c.element), c.result === 'none']), [['coat', false]]);
+  // the pages name the gloves again in that stretch
+  const again = issueOf(pages('NIGHT', ' She rubs the gloves together.'), lines.replace('q="Odette puts on a coat."', 'q="Odette puts on a coat."'));
+  assert.deepEqual(inScene(again.atlas, 3).sort(), ['CAR', 'Odette', 'coat', 'gloves', 'key']);
+  // the next version of the same pages says the same
+  for (const time of ['CONTINUOUS', 'NIGHT']) {
+    const one = issueOf(pages(time), lines);
+    const next = issueOf(pages(time), '', { parent: one.atlas, key: one.key });
+    assert.deepEqual([next.report.guard, next.atlas.world.scenes.map((x) => x.elements), next.atlas.world.changes], [[], one.atlas.world.scenes.map((x) => x.elements), one.atlas.world.changes]);
+  }
   // "now in a tuxedo" plainly replaces what was worn: the end is a change, with the line that says it
   const swap = issueOf('INT. SHED - DAY\n\nOdette, in a raincoat, waits.\n\nINT. HALL - NIGHT\n\nOdette, now in a tuxedo, bows.\n\nINT. CAR - NIGHT\n\nOdette drives.\n', [
     'E place p1 "SHED" heads=h1', 'E place p2 "HALL" heads=h2', 'E place p3 "CAR" heads=h3', 'E character od "Odette"', 'E clothing rc "raincoat"', 'E clothing tx "tuxedo"',

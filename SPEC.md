@@ -917,7 +917,13 @@ A scene's `elements` lists who and what is in the scene. An entry holds identifi
 
 A look is read from the scene's entries. It is not a variant, it has no identifier and it is not stored on the character. It lists what the script puts on or in the hands of the character, and never claims to be a whole outfit (5.1). Two scenes show a character in the same look when both parts are the same.
 
-**Clothes.** **[review]** A script seldom says when clothes come off. What the script puts on a character stays on until the script says it is off. New clothing alone does not end the clothing before it: a character in gloves who puts on a coat is in gloves and a coat. New clothing that plainly replaces the old does, and counts as the script saying so: a character in a raincoat who is "now in a tuxedo" is no longer in the raincoat. An issuer records the end as a change of `worn_by` to `none` (5.7), and cites the line that says it. Clothing that a line replaces is in that scene only when a line of the scene shows it.
+**Clothes.** **[review]** A script seldom says when clothes come off. What the script puts on a character stays on until the script says it is off, or until the character is dressed again after a break in story time.
+
+* **Within one unbroken stretch of story time**, new clothing adds to the old. A character in gloves who puts on a coat is in gloves and a coat. A stretch is one scene, and each scene after it whose heading says that the time runs on: CONTINUOUS, SAME, LATER, MOMENTS LATER.
+* **After a break in story time**, clothing that the script names on the character starts a new outfit, and the earlier clothing ends. A piece carries over only when the script names it again in that stretch, or says that it is still worn. This end is the issuer's assumption, so it is not recorded as a change.
+* **When the script names no clothing after a break**, the last outfit stays.
+
+New clothing that plainly replaces the old counts as the script saying that the old is off, wherever it stands: a character in a raincoat who is "now in a tuxedo" is no longer in the raincoat. An issuer records that end as a change of `worn_by` to `none` (5.7), and cites the line that says it. Clothing that ends in a scene is in that scene only when a line of the scene shows it.
 
 **Read, or carried.** Clothing that is carried forward into a scene whose lines do not show it is marked `carried: true` in that scene's entry. A reader of the Atlas can then tell what was read from the scene from what was assumed. `carried` appears only on an entry that has `worn_by`, and is never `false`: an entry without it was read from the scene.
 

@@ -307,6 +307,8 @@ interface Working {
     worn_by?: string;
     /** the paragraph that last put it on or took it off */
     wornAt?: number;
+    /** the last stretch of story time in which the pages put it on the wearer */
+    wornIn?: number;
     held_by?: string;
     location?: string;
     lastCondition?: string;
@@ -1224,7 +1226,8 @@ export function exportAtlas(input: ExportInput): ExportResult {
     }
     for (const list of byScene) {
         const worn = (x: Kept) => list.filter((y) => y.at === x.at && y.l.handle === x.l.handle && y.l.word === 'worn_by').length;
-        const rank = new Map(list.map((x) => [x, x.l.word === 'worn_by' && x.l.type === 'C' && x.l.to === NONE && worn(x) === 1 ? 0 : 'FCIU'.indexOf(x.l.type) + 1] as const));
+        // what the pages say comes off comes first, so that it is recorded as theirs
+        const rank = new Map(list.map((x) => [x, x.l.word === OUTFIT ? -1 : x.l.word === 'worn_by' && x.l.type === 'C' && x.l.to === NONE && worn(x) === 1 ? 0 : 'FCIU'.indexOf(x.l.type) + 1] as const));
         list.sort((a, b) => a.at - b.at || (rank.get(a) as number) - (rank.get(b) as number) || a.l.n - b.l.n);
     }
     const changes: AtlasChange[] = [];
@@ -1241,6 +1244,13 @@ export function exportAtlas(input: ExportInput): ExportResult {
     }>>());
     /** clothing a new outfit took the place of, in a scene no line of which shows it: it is not in that scene (5.6) */
     const replaced = starts.map(() => new Set<string>());
+    // A stretch of story time runs on while each heading says so: CONTINUOUS, SAME, LATER, MOMENTS LATER (5.6)
+    const RUNS_ON = /\b(CONTINUOUS|CONTINUING|SAME)\b|^(?:(?:A\s+)?(?:MOMENTS?|SECONDS?|MINUTES?)\s+)?LATER$/i;
+    const stretch: number[] = [];
+    walk.forEach((k, i) => (stretch[k] = i > 0 && walk[i - 1] === k - 1 && RUNS_ON.test((headings[k]?.time ?? '').trim()) ? stretch[k - 1] : i));
+    const onThePages = starts.map((_, k) => new Set([...inPerson[k].keys(), ...remote[k].keys()]));
+    const namedIn = (id: string, s: number): boolean =>
+        starts.some((_, k) => stretch[k] === s && (onThePages[k].has(id) || byScene[k].some(({ l }) => l.word === 'worn_by' && l.to !== NONE && !!l.handle && byHandle.get(l.handle)?.id === id)));
     const usesIn = starts.map(() => new Map<string, Array<{
         attr: Use;
         at: number;
@@ -1485,6 +1495,19 @@ export function exportAtlas(input: ExportInput): ExportResult {
                 drop(l, wrong);
                 continue;
             }
+            // after a break in story time, clothing named on a person starts a new outfit: what the pages do not name again ends (5.6)
+            const redress = attr === 'worn_by' && other && el.kind === 'clothing' && !(!carried && rejectedHere(el.id, attribute, value, at));
+            if (redress) {
+                for (const [id, x] of work) {
+                    if (x === w || x.el.kind !== 'clothing' || x.worn_by !== value || x.wornIn === stretch[k]) continue;
+                    if (namedIn(id, stretch[k])) x.wornIn = stretch[k];
+                    else {
+                        x.worn_by = undefined;
+                        replaced[k].add(id);
+                    }
+                }
+                w.wornIn = stretch[k];
+            }
             const before = w[attr];
             if (!carried && rejectedHere(el.id, attribute, value, at)) {
                 drop(l, REJECTED);
@@ -1510,7 +1533,6 @@ export function exportAtlas(input: ExportInput): ExportResult {
             if (attr === 'worn_by') w.wornAt = at;
             // a change kept from the version before: the clothing is in this scene only when that version had it there
             if (carried && attr === 'worn_by' && value === NONE && !plan.parentScene[k]?.elements.some((x) => x.element === el.id)) replaced[k].add(el.id);
-            // new clothing does not end the clothing before it: the script says when clothing comes off (5.6)
             if (attr === 'held_by') {
                 if (value !== NONE)
                     w.location = undefined;
