@@ -136,6 +136,16 @@ const done = await issue({ script, issuer, parent, key }, async (prompt) => myMo
 // done.atlas, done.key (text, private), done.report
 ```
 
+## A name the writer adds
+
+A reading can miss a name the writer wants on the list. Give it in `added`, with the kind of element it is:
+
+```ts
+const done = finish({ script, issuer, parent, key, added: [{ name: 'stretcher', kind: 'thing' }] }, answers);
+```
+
+The name is found on the pages in every scene, whether or not the scene is read again. Its element says `by: writer` (5.1), and every later version keeps it (3.6). A name that is not on the pages is left out, and the report says so. `kind` is `character`, `thing`, `clothing` or `group`. The command-line tool has no option for this yet.
+
 ## Two readings, and what the writer confirms
 
 By default the issuer makes two readings of the same prompt and joins them. The report then lists, under `unsure.conditions`, each condition that only one of the two readings found, and under `unsure.variants` each variant built on one of them. With one reading (`--readings 1`), every condition is listed, and every variant built on one. A tool shows these to the writer to confirm. A condition is where two readings of one script differ most.

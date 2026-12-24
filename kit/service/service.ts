@@ -11,29 +11,32 @@
 //   issuer           the issuer's id, name and envoy name (ARCLIVE 0.2.0 draft, 3.5)
 //
 // WHAT IS KEPT. Nothing is written to disk. A job's pages, parent and key file are held in memory while the job
-// runs and dropped when it ends. The result goes out in the notice. If the notice cannot be delivered, the result is
-// held in memory for the caller to fetch once, for at most `holdMinutes`, and then dropped.
+// runs and dropped when it ends. The result is held in memory for the caller to fetch, for at most `holdMinutes`, and
+// then dropped. The caller may drop it sooner. The notice (notice.ts) says only that the result is ready: it never holds
+// the Atlas, the key file, a title or a word of the pages.
 //
 // TEST MODE. A test key runs the job with no reading at all: the Atlas holds what code reads off the pages (the
 // people who speak, the places the headings name, who is in each scene). It costs nothing, its issuer id is the
 // host's test id, and every notice says `test: true`.
 
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import { parseFountain } from '../issuer/src/fountain.ts';
 import { parseFdx } from '../issuer/src/fdx.ts';
-import { finish, prepare, type Issued, type IssueInput, type Script } from '../issuer/src/issue.ts';
+import { finish, prepare, type AddedName, type Issued, type IssueInput, type Script } from '../issuer/src/issue.ts';
 import { SectionReading } from '../issuer/src/sections.ts';
 import type { ScriptBlock } from '../issuer/src/blocks.ts';
 import { applyLayout, type PdfLayout } from '../issuer/src/layout.ts';
 import type { Atlas, Issuer } from '../issuer/src/atlas.ts';
+import { documentPrint } from '../issuer/src/hash.ts';
+import { newNoticeId, sendNotice, signNotice, type NoticeBody } from './notice.ts';
 
 export interface Caller {
   /** the host's account for the key, for its own records */
   account: string;
   test: boolean;
-  /** signs this caller's notices (HMAC-SHA-256) */
+  /** signs this caller's notices: `whsec_` and 24 to 64 bytes in base64 (notice.ts) */
   noticeSecret: string;
 }
 
@@ -54,13 +57,15 @@ export interface ServiceOptions {
   convert?: Convert;
   /** jobs run at once. Default 2. */
   concurrency?: number;
-  /** how long an undelivered result is held for a fetch. Default 60. */
+  /** how long a result is held for the caller to fetch. Default 60. */
   holdMinutes?: number;
   /** how long a finished job's record (status, counts and cost, never the pages) answers a status request. Default 24. */
   recordHours?: number;
-  /** delivery tries for a notice. Default 5, with waits of 2, 8, 30 and 120 seconds between them. */
-  notifyTries?: number;
-  /** told of each job's end, for the host's own cost and usage records */
+  /** the service's own address, such as https://atlas.example. With it, a notice carries the address of its result. */
+  address?: string;
+  /** the waits between tries of a notice, in seconds. Default 5, 300 and 1800: four tries, all while the result is held. */
+  notifyWaits?: readonly number[];
+  /** told of each job's end, before its notice goes out, for the host's own cost and usage records */
   onDone?: (job: JobRecord) => void;
   /** time, for tests */
   now?: () => number;
@@ -76,8 +81,10 @@ export interface JobRecord {
   status: 'queued' | 'reading' | 'done' | 'failed';
   submitted: string;
   finished?: string;
-  /** done: the notice was delivered, or is held for a fetch, or was dropped */
-  delivery?: 'delivered' | 'held' | 'fetched' | 'dropped';
+  /** the notice: still being tried, taken by the caller, or given up on */
+  notice?: 'sending' | 'delivered' | 'undelivered';
+  /** the result: held for a fetch, or dropped when its time was up or the caller asked */
+  held?: 'held' | 'dropped';
   error?: string;
   cost?: ReadingCost;
   scenes?: number;
@@ -114,12 +121,24 @@ interface Job extends JobRecord {
   join: 'union' | 'agreed';
   notify: { url: string };
   secret: string;
-  result: Notice | null;
+  result: Result | null;
   heldUntil?: number;
 }
 
-/** The body of a notice, and of a fetch of a held result. */
-export interface Notice {
+/** What a notice says of a job (notice.ts gives the message around it). Its `type` is `job.done` or `job.failed`. */
+export interface JobNotice {
+  job: string;
+  test: boolean;
+  /** where the result is, when the host gave the service's address */
+  url?: string;
+  /** a job that is done: the Atlas's identifier, its version and its fingerprint (3.4) */
+  atlas?: string;
+  version?: string;
+  fingerprint?: string;
+}
+
+/** A job's result, as the caller fetches it. */
+export interface Result {
   job: string;
   status: 'done' | 'failed';
   test: boolean;
@@ -142,13 +161,17 @@ class Refused extends Error {
   }
 }
 
-/** The signature a caller checks: `t=<unix seconds>,v1=<hex HMAC-SHA-256 of "<t>.<body>">`. */
-export const signNotice = (secret: string, body: string, t: number): string => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`;
-
 /** A file sent as base64 in `data`. */
 function bytesOf(s: Record<string, unknown>, what: string): Uint8Array {
   if (typeof s.data !== 'string' || !s.data || !/^[A-Za-z0-9+/\r\n]+={0,2}\s*$/.test(s.data)) throw new Refused(400, `${what} needs data: the file, in base64`);
   return new Uint8Array(Buffer.from(s.data, 'base64'));
+}
+
+/** The names the writer adds, out of a request. */
+function addedOf(v: unknown): AddedName[] {
+  const kinds = ['character', 'thing', 'clothing', 'group'];
+  if (!Array.isArray(v) || v.some((a) => typeof a?.name !== 'string' || !a.name.trim() || !kinds.includes(a.kind))) throw new Refused(400, `added needs a list of { name, kind }, where kind is one of ${kinds.join(', ')}`);
+  return v.map((a) => ({ name: a.name, kind: a.kind }));
 }
 
 /** The script out of a request. */
@@ -224,37 +247,43 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
   let running = 0;
   const limit = o.concurrency ?? 2;
   const holdMs = (o.holdMinutes ?? 60) * 60_000;
-  const tries = o.notifyTries ?? 5;
-  const backoff = [2_000, 8_000, 30_000, 120_000];
+  const waits = (o.notifyWaits ?? [5, 300, 1800]).map((s) => s * 1000);
 
   const record = (j: Job): JobRecord => {
     const { input: _i, readings: _r, join: _j, notify: _n, secret: _s, result: _x, heldUntil: _h, ...rest } = j;
     return rest;
   };
 
-  async function deliver(j: Job, notice: Notice): Promise<void> {
+  /** THE NOTICE, tried while the result is held. One id for every try, so a caller that took it twice can tell. */
+  async function deliver(j: Job, result: Result): Promise<void> {
+    const notice: NoticeBody<JobNotice> = {
+      type: `job.${result.status}`,
+      timestamp: j.finished as string,
+      data: {
+        job: j.id,
+        test: j.test,
+        ...(o.address ? { url: `${o.address.replace(/\/+$/, '')}/v1/jobs/${j.id}` } : {}),
+        ...(result.atlas ? { atlas: result.atlas.id, version: result.atlas.version, fingerprint: documentPrint(result.atlas) } : {}),
+      },
+    };
+    const id = newNoticeId();
     const body = JSON.stringify(notice);
-    for (let i = 0; i < tries; i++) {
-      try {
-        const t = Math.floor(now() / 1000);
-        const res = await fetchImpl(j.notify.url, { method: 'POST', headers: { 'content-type': 'application/json', 'arclive-signature': signNotice(j.secret, body, t) }, body });
-        if (res.ok) {
-          j.delivery = 'delivered';
-          return;
-        }
-      } catch {
-        // tried again below
+    for (let i = 0; i <= waits.length; i++) {
+      const sent = await sendNotice(j.notify.url, j.secret, id, body, { now: now(), fetchImpl });
+      if (sent.outcome === 'delivered') {
+        j.notice = 'delivered';
+        return;
       }
-      if (i < tries - 1) await wait(backoff[Math.min(i, backoff.length - 1)]);
+      const pause = Math.max(waits[i] ?? 0, sent.retryAfter ?? 0);
+      if (sent.outcome === 'gone' || i === waits.length || now() + pause > (j.heldUntil as number)) break;
+      await wait(pause);
     }
-    j.result = notice;
-    j.heldUntil = now() + holdMs;
-    j.delivery = 'held';
+    j.notice = 'undelivered';
   }
 
   async function run(j: Job): Promise<void> {
     const input = j.input as IssueInput;
-    let notice: Notice;
+    let result: Result;
     try {
       j.status = 'reading';
       const prepared = prepare(input);
@@ -282,18 +311,23 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
       j.cost = cost;
       j.scenes = made.report.read.scenes;
       j.status = 'done';
-      notice = { job: j.id, status: 'done', test: j.test, atlas: made.atlas, key: made.key, report: { ...made.report, cost }, ...(j.converted ? { converted: j.converted } : {}) };
+      result = { job: j.id, status: 'done', test: j.test, atlas: made.atlas, key: made.key, report: { ...made.report, cost }, ...(j.converted ? { converted: j.converted } : {}) };
     } catch (e) {
       j.status = 'failed';
       j.error = e instanceof Error ? e.message : String(e);
-      notice = { job: j.id, status: 'failed', test: j.test, error: j.error };
+      result = { job: j.id, status: 'failed', test: j.test, error: j.error };
     } finally {
       // the pages, the parent and the key file are not kept past the job
       j.input = null;
     }
     j.finished = new Date(now()).toISOString();
-    await deliver(j, notice);
+    j.result = result;
+    j.heldUntil = now() + holdMs;
+    j.held = 'held';
+    j.notice = 'sending';
     o.onDone?.(record(j));
+    // the next job does not wait for this one's notice
+    void deliver(j, result);
   }
 
   function pump(): void {
@@ -316,7 +350,7 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
       }
       if (j.result && j.heldUntil !== undefined && j.heldUntil < now()) {
         j.result = null;
-        j.delivery = 'dropped';
+        j.held = 'dropped';
       }
     }
   }
@@ -358,6 +392,7 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
         }
         const notify = body.notify as { url?: unknown } | undefined;
         if (typeof notify?.url !== 'string' || !/^https:\/\//.test(notify.url)) throw new Refused(400, 'notify.url must be an https address');
+        signNotice(caller.noticeSecret, 'msg_check', 0, ''); // a host's malformed secret stops the job here, before anything is read
         // two readings unless the caller asks for one; with one, every condition comes back marked to confirm
         const readings = body.readings === 1 ? 1 : 2;
         const join = body.join === 'agreed' ? 'agreed' : 'union';
@@ -369,6 +404,7 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
           key: typeof body.key === 'string' ? body.key : null,
           ...(Array.isArray(body.people) ? { people: body.people as IssueInput['people'] } : {}),
           ...(Array.isArray(body.rejections) ? { rejections: body.rejections as string[] } : {}),
+          ...(body.added !== undefined ? { added: addedOf(body.added) } : {}),
           // a job choice, off by default: an Atlas without quotes (5.2)
           ...(body.quotes === false ? { quotes: false } : {}),
         };
@@ -385,16 +421,18 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
         return send(res, 202, { job: j.id, status: j.status, test: j.test, ...(converted ? { converted } : {}) });
       }
       const m = url.pathname.match(/^\/v1\/jobs\/(job_[0-9a-f-]+)$/);
-      if (req.method === 'GET' && m) {
+      if ((req.method === 'GET' || req.method === 'DELETE') && m) {
         const j = jobs.get(m[1]);
         if (!j || j.account !== caller.account) throw new Refused(404, 'no such job');
-        if (j.result) {
-          const result = j.result;
-          j.result = null;
-          j.delivery = 'fetched';
-          return send(res, 200, { ...record(j), result });
+        if (req.method === 'DELETE') {
+          if (!j.finished) throw new Refused(409, 'the job is not finished');
+          if (j.result) {
+            j.result = null;
+            j.held = 'dropped';
+          }
+          return send(res, 200, record(j));
         }
-        return send(res, 200, record(j));
+        return send(res, 200, { ...record(j), ...(j.result ? { result: j.result } : {}) });
       }
       throw new Refused(404, 'not found');
     } catch (e) {

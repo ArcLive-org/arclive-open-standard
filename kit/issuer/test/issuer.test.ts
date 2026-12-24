@@ -550,3 +550,24 @@ test('an Atlas from before the renaming is read: its prop is a thing and its war
   assert.deepEqual(second.atlas.world.elements.map((e) => [e.id, e.kind]), first.atlas.world.elements.map((e) => [e.id, e.kind]));
   assert.ok(!(second.atlas.corrections ?? []).some((c) => c.op === 'kind'));
 });
+
+test('a name the writer adds is found in every scene, is the writer\'s, and stays in later versions', () => {
+  const added = [{ name: 'stretcher', kind: 'thing' as const }, { name: 'cloak', kind: 'clothing' as const }, { name: 'the locket', kind: 'thing' as const }];
+  // nothing on the pages changed, so nothing is read again
+  const input: IssueInput = { script, issuer, parent: first.atlas, key: first.key, added };
+  assert.equal(prepare(input).prompt, null);
+  const next = finish(input, ['']);
+  assert.equal(next.report.guard.length, 0, JSON.stringify(next.report.guard));
+  const known = new Set(first.atlas.world.elements.map((e) => e.id));
+  const fresh = next.atlas.world.elements.filter((e) => !known.has(e.id));
+  assert.deepEqual(fresh.map((e) => [e.names[0], e.kind, e.by]), [['stretcher', 'thing', 'writer']], 'a name it already has adds nothing');
+  assert.deepEqual(next.atlas.world.scenes.map((s) => s.elements.some((x) => x.element === fresh[0].id)), [true, false, true, false]);
+  assert.match(next.report.unsure.leftOut.map((d) => d.why).join(), /not on the pages/);
+  assert.equal(next.atlas.work.made?.elements, 'mix');
+  // the version after that keeps it, and still says who added it
+  const later = finish({ script, issuer, parent: next.atlas, key: next.key }, ['']);
+  assert.deepEqual(later.atlas.world.elements.filter((e) => e.by).map((e) => [e.id, e.by]), [[fresh[0].id, 'writer']]);
+  // and it can be added to a first Atlas
+  const one = finish({ script, issuer, added: [added[0]] }, [reading]);
+  assert.equal(one.atlas.world.elements.find((e) => e.names[0] === 'stretcher')?.by, 'writer');
+});

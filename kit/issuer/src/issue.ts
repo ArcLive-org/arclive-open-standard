@@ -18,7 +18,7 @@ import { planReading, stateFor } from './lineage.ts';
 import { mergeReadings } from './merge.ts';
 import { carryLabeled } from './carry.ts';
 import { withoutQuotes, withQuotes } from './quotes.ts';
-import { buildAtlasPassPrompt, kindNow, readPages, type CharacterSeed } from './pass.ts';
+import { buildAtlasPassPrompt, kindNow, readPages, readPassLines, type CharacterSeed, type PassLine } from './pass.ts';
 import { keyFile, readKeyFile, type AtlasKey } from './salt-file.ts';
 
 export type { Atlas, Issuer, MapState } from './atlas.ts';
@@ -49,12 +49,22 @@ export interface IssueInput {
   people?: readonly CharacterSeed[];
   /** optional: records and elements of the parent that the writer rejects, by id (3.7) */
   rejections?: readonly string[];
+  /** optional: names the writer adds to the list. Each is found on the pages in every scene, whether or not the scene is
+   *  read again, and its element says `by: writer` (5.1). A name that is not on the pages is left out, and the report
+   *  says so. A name the Atlas already has adds nothing. */
+  added?: readonly AddedName[];
   /** false for an Atlas without quotes (5.2): each citation carries the span of its words, and the Atlas says
    *  citations: by-block. Default true. */
   quotes?: boolean;
   /** how far this reading goes, and what made it (3.5). By default a model's reading that goes as far as conditions and
    *  uses. `essential` is given only when somebody or something went through the whole list for it (5.1). */
   made?: { depth: 'inventory' | 'states'; elements: MadeBy; essential?: MadeBy };
+}
+
+/** A name the writer adds: a person, a thing, a piece of clothing or a group. */
+export interface AddedName {
+  name: string;
+  kind: 'character' | 'thing' | 'clothing' | 'group';
 }
 
 export interface Prepared {
@@ -94,17 +104,19 @@ function renamed(atlas: Atlas): Atlas {
 }
 
 /** What made this version: the same as its parent where nothing was read again, and a mix where the two differ. */
-function madeOf(input: IssueInput, parent: Atlas | null, read: boolean): Pick<Atlas['work'], 'depth' | 'made'> {
+function madeOf(input: IssueInput, parent: Atlas | null, read: boolean, byWriter: boolean): Pick<Atlas['work'], 'depth' | 'made'> {
   const now = input.made ?? { depth: 'states' as const, elements: 'model' as const };
   const was = parent?.work;
-  if (was?.depth && was.made && !read) return { depth: was.depth, made: { ...was.made } };
   const both = (a: MadeBy | undefined, b: MadeBy): MadeBy => (a && a !== b ? 'mix' : b);
+  // names the writer added make the list of elements a person's work too (3.5)
+  const elements = (by: MadeBy): MadeBy => (byWriter ? both(by, 'person') : by);
+  if (was?.depth && was.made && !read) return { depth: was.depth, made: { ...was.made, ...(byWriter ? { elements: both(was.made.elements, 'person') } : {}) } };
   const states = now.depth === 'states' || was?.depth === 'states';
   return {
     depth: states ? 'states' : 'inventory',
     made: {
       scenes: 'rules',
-      elements: both(was?.made?.elements, now.elements),
+      elements: elements(both(was?.made?.elements, now.elements)),
       // the scenes an element is in come from its names, found on the pages by rules, and from what the reading corrected
       appearances: both(was?.made?.appearances, now.elements === 'rules' ? 'rules' : 'mix'),
       ...(states ? { states: both(was?.made?.states, now.elements) } : {}),
@@ -195,6 +207,9 @@ export interface Issued {
   report: Report;
 }
 
+/** The writer's added names, each as the line of a reading that names an element. */
+const addedLines = (added: readonly AddedName[]): PassLine[] => readPassLines(added.map((a, i) => `E ${a.kind} added${i + 1} ${JSON.stringify(a.name.replace(/\s+/g, ' ').trim())}`).join('\n'));
+
 /** STEP TWO: the Atlas, from one answer or from two answers to the same prompt. Two are joined first: `union` keeps
  *  what either found, `agreed` keeps what both found. An empty answer is right when prepare() gave null. */
 export function finish(input: IssueInput, answers: readonly string[], join: 'union' | 'agreed' = 'union'): Issued {
@@ -215,10 +230,12 @@ export function finish(input: IssueInput, answers: readonly string[], join: 'uni
     saltKept,
     people: input.people,
     rejections: input.rejections,
+    ...(input.added?.length ? { additions: addedLines(input.added) } : {}),
     pagesState: input.script.pagesState ?? null,
   });
   const atlas = made.atlas;
-  Object.assign(atlas.work, madeOf(input, parent, !parent || !!answer.trim()));
+  const known = new Set(parent?.world.elements.map((e) => e.id));
+  Object.assign(atlas.work, madeOf(input, parent, !parent || !!answer.trim(), atlas.world.elements.some((e) => e.by === 'writer' && !known.has(e.id))));
   const labeled = carryLabeled(parent, atlas);
   if (labeled.carried) made.notes.push(`Carried, unchanged: ${labeled.carried} block${labeled.carried === 1 ? '' : 's'} another implementer added under its own label.`);
   if (labeled.detached) made.notes.push(`Moved to detached: ${labeled.detached} block${labeled.detached === 1 ? '' : 's'} whose record left this version.`);

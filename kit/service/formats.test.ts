@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 
-import { createService, type Notice } from './service.ts';
+import { newSecret } from './notice.ts';
+import { createService, type Result } from './service.ts';
 
 const here = new URL('.', import.meta.url).pathname;
 const installed = existsSync(here + '../convert/node_modules/unpdf') && existsSync(here + '../convert/node_modules/jszip');
@@ -19,17 +20,17 @@ const fountain = readFileSync(here + '../issuer/test/fixtures/night-shift.founta
 const b64 = (b: Uint8Array | string) => Buffer.from(b).toString('base64');
 
 function start() {
-  const notices: Notice[] = [];
-  const { server } = createService({
-    authorize: async (k) => (k === 'test_abc' ? { account: 'acct-1', test: true, noticeSecret: 's' } : null),
+  const results: Result[] = [];
+  const { server, jobs } = createService({
+    authorize: async (k) => (k === 'test_abc' ? { account: 'acct-1', test: true, noticeSecret: newSecret() } : null),
     readWith: async () => ({ text: reading }),
     issuer: { id: 'https://atlas.example', name: 'Atlas service', envoy: 'envoy:atlas.example/reading' },
     testIssuer: { id: 'https://atlas.example/test', name: 'Atlas service (test)', envoy: 'envoy:atlas.example/test' },
     waitImpl: async () => undefined,
-    fetchImpl: (async (_u: string, init: { body: string }) => (notices.push(JSON.parse(init.body) as Notice), new Response('ok'))) as unknown as typeof fetch,
+    fetchImpl: (async (_u: string, init: { body: string }) => (results.push(jobs.get((JSON.parse(init.body) as { data: { job: string } }).data.job)!.result as Result), new Response('ok'))) as unknown as typeof fetch,
   });
-  return new Promise<{ base: string; notices: Notice[]; close: () => void }>((resolve) =>
-    server.listen(0, '127.0.0.1', () => resolve({ base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, notices, close: () => server.close() })),
+  return new Promise<{ base: string; results: Result[]; close: () => void }>((resolve) =>
+    server.listen(0, '127.0.0.1', () => resolve({ base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, results, close: () => server.close() })),
   );
 }
 const submit = (base: string, script: Record<string, unknown>) =>
@@ -70,8 +71,8 @@ test('a PDF job: read through the converter, issued, and what the converter noti
     assert.equal(r.status, 202);
     const got = (await r.json()) as { converted?: { from: string; notes: string[] } };
     assert.equal(got.converted?.from, 'pdf');
-    await until(() => s.notices.length === 1);
-    const n = s.notices[0];
+    await until(() => s.results.length === 1);
+    const n = s.results[0];
     assert.equal(n.status, 'done', n.error);
     assert.equal(n.converted?.from, 'pdf');
     assert.ok((n.atlas?.world.scenes.length ?? 0) >= 2);
@@ -87,8 +88,8 @@ test('a Word job: a styled .docx is read by its styles', { skip }, async () => {
   try {
     const r = await submit(s.base, { format: 'docx', data: b64(await styledDocx()) });
     assert.equal(r.status, 202);
-    await until(() => s.notices.length === 1);
-    const n = s.notices[0];
+    await until(() => s.results.length === 1);
+    const n = s.results[0];
     assert.equal(n.status, 'done', n.error);
     assert.equal(n.converted?.from, 'docx');
     assert.equal(n.atlas?.world.scenes.length, 2);
@@ -108,9 +109,9 @@ test('a Final Draft job may send the file in base64 as well as its text', async 
   try {
     const r = await submit(s.base, { format: 'fdx', data: b64(fdx) });
     assert.equal(r.status, 202);
-    await until(() => s.notices.length === 1);
-    assert.equal(s.notices[0].status, 'done', s.notices[0].error);
-    assert.deepEqual(s.notices[0].atlas?.world.scenes.map((x) => x.scene_number), ['1', '2']);
+    await until(() => s.results.length === 1);
+    assert.equal(s.results[0].status, 'done', s.results[0].error);
+    assert.deepEqual(s.results[0].atlas?.world.scenes.map((x) => x.scene_number), ['1', '2']);
   } finally {
     s.close();
   }
@@ -134,7 +135,7 @@ test('refusals: a scan, a file sent as the wrong format, missing data, an unknow
     const other = await submit(s.base, { format: 'doc', data: b64('x') });
     assert.equal(other.status, 400);
     assert.match(((await other.json()) as { error: string }).error, /fountain, fdx, pdf, docx or paragraphs/);
-    assert.equal(s.notices.length, 0);
+    assert.equal(s.results.length, 0);
   } finally {
     s.close();
   }
@@ -146,8 +147,8 @@ test('Fountain jobs are unchanged and say nothing about a conversion', async () 
     const r = await submit(s.base, { format: 'fountain', text: fountain });
     assert.equal(r.status, 202);
     assert.equal(((await r.json()) as { converted?: unknown }).converted, undefined);
-    await until(() => s.notices.length === 1);
-    assert.equal(s.notices[0].converted, undefined);
+    await until(() => s.results.length === 1);
+    assert.equal(s.results[0].converted, undefined);
   } finally {
     s.close();
   }

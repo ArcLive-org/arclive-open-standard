@@ -76,6 +76,8 @@ export interface AtlasElement {
     member_of?: string[];
     /** a different person in each scene */
     one_per_scene?: true;
+    /** who recorded it, where that was the writer and not a reading (5.1) */
+    by?: 'writer';
     within?: string;
     facts: AtlasFact[];
     variants?: AtlasVariant[];
@@ -830,6 +832,9 @@ export function exportAtlas(input: ExportInput): ExportResult {
             el.is_kind = true;
         if (mine.some((l) => l.perScene) || before?.one_per_scene)
             el.one_per_scene = true;
+        // a name the writer added is the writer's record, in this version and every later one (3.6, rule 5)
+        if (before ? before.by === 'writer' : lines.some((l) => l.type === 'E' && added.has(l) && !!l.handle && byHandle.get(l.handle) === el))
+            el.by = 'writer';
         const said = mine.flatMap((l) => l.memberOf ?? []);
         const of = [...said.map((h) => byHandle.get(h)?.id), ...(before?.member_of ?? []).map((id) => work.get(lasting(id))?.el.id)];
         const ids = [...new Set(of)].filter((id): id is string => !!id && id !== el.id);
@@ -2117,6 +2122,7 @@ const RULES: Array<[
     [/^world\.elements\[\]\.(merged_into|split_from)$/, isId],
     [/^world\.elements\[\]\.kind$/, oneOf('character', 'place', 'thing', 'clothing', 'group', 'action', 'sound', 'event', 'world-rule')],
     [/^world\.elements\[\]\.essential_by$/, oneOf('rules', 'person', 'model')],
+    [/^world\.elements\[\]\.by$/, oneOf('writer')],
     [/^world\.elements\[\]\.member_of\[\]$/, isId],
     [/^world\.elements\[\]\.subtype$/, oneOf('vehicle', 'furnishing', 'greenery')],
     [

@@ -2,6 +2,15 @@
 
 The version of the specification is at the top of [`SPEC.md`](SPEC.md). The kit's rules have version numbers of their own, listed in [`kit/count/ASSUMPTIONS.md`](kit/count/ASSUMPTIONS.md).
 
+## Unreleased
+
+Changes to the kit. The specification and the schemas are the same.
+
+* **The service's notice is small, and follows Standard Webhooks 1.0.0.** It says which job is done and which version it made. The caller fetches the Atlas, the key file and the report with its own key, for an hour. Before, the notice carried all three, under a signature of the kit's own. **This breaks the earlier form:** the headers are now `webhook-id`, `webhook-timestamp` and `webhook-signature`, and a caller's secret is `whsec_` and 24 to 64 random bytes in base64.
+* The service does not follow a redirect, waits 15 seconds for an answer, and stops on `410`.
+* **A person can add a name** to the issuer's list (`added` in `finish()`, and in a job). It is found on the pages in every scene, whether or not the scene is read again, and its element says `by: writer` (5.1).
+* `kit/NEW-VERSIONS.md`: a suggestion for how a new version, or a change to a consent, reaches other tools.
+
 ## 0.2.0 (draft), December 2026
 
 The first public version. It holds:

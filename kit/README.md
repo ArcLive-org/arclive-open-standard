@@ -11,6 +11,8 @@
 | [`by-hand/`](by-hand/) | Reading a script by hand in the browser: the design, and the code that proposes candidates. |
 | [`demands/`](demands/) | An example of another mapping, for people who schedule and budget a script. No part of the standard. |
 
+[`NEW-VERSIONS.md`](NEW-VERSIONS.md) suggests how a new version of an Atlas, or a change to a consent, reaches other tools.
+
 An Atlas can be made in three ways, and each can stand alone. A **person** can go through the result of any of them, and decides what is essential.
 
 | | What it does | Elements found | Entries that are no element | Listed twice | Cost a script |
