@@ -698,7 +698,6 @@
             "terms",
             "scope",
             "consent_method",
-            "instrument",
             "attesting",
             "representation",
             "shown"
@@ -730,6 +729,9 @@
                 }
               },
               "else": {
+                "required": [
+                  "instrument"
+                ],
                 "properties": {
                   "terms": {
                     "properties": {

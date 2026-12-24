@@ -1,17 +1,21 @@
 """The checks of section 12.1 that a Reader makes on one Atlas, and that a JSON Schema cannot make.
 
 Usage:
-    python tools/check.py ATLAS.json [PROFILE.json ...]
+    python tools/check.py ATLAS.json [PROFILE.json ...] [--old-words]
 
 A profile (profiles/) is needed only to check the terms of the structure records the Atlas carries. Exit status is 1 if
-an error is found. The checks on an Atlas and its parent are in parent_checks.py.
+an error is found. The checks on an Atlas and its parent are in parent_checks.py, and those on a claim in
+claim_checks.py. fits.py checks a document against its schema.
+
+--old-words also reads two kinds that are not in the specification, prop and wardrobe, from Atlases made before it was
+public.
 """
 
 import json
 import sys
 
 KINDS = {"character", "group", "place", "thing", "clothing", "action", "sound", "event", "world-rule"}
-# This tool also reads two words that are not in the specification, from Atlases made before it was public.
+# Two words that are not in the specification, from Atlases made before it was public. Read with --old-words.
 OLD_KINDS = {"prop": "thing", "wardrobe": "clothing"}
 # The published conditions, in order, by the version of the attribute list (5.2).
 CONDITIONS = ["dirty", "wet", "bloodied", "bloodstained", "torn", "broken", "burned", "destroyed", "empty", "repaired",
@@ -24,7 +28,7 @@ def kind_now(kind):
     return OLD_KINDS.get(kind, kind)
 
 
-def check(atlas, profiles=()):
+def check(atlas, profiles=(), old_words=False):
     errors = []
     world, work = atlas["world"], atlas["work"]
     elements = {e["id"]: e for e in world["elements"]}
@@ -61,6 +65,8 @@ def check(atlas, profiles=()):
 
     for e in elements.values():
         need(e.get("within"), elements, f"within of {e['id']}")
+        need(e.get("merged_into"), elements, f"merged_into of {e['id']}")
+        need(e.get("split_from"), elements, f"split_from of {e['id']}")
         for i in e.get("facts", []):
             cited(i.get("cite"), i["id"])
             need(i.get("of"), elements, i["id"])
@@ -121,7 +127,7 @@ def check(atlas, profiles=()):
     for e in elements.values():
         kind, name = kind_now(e["kind"]), e["id"]
         # 5
-        if kind not in KINDS:
+        if (kind if old_words else e["kind"]) not in KINDS:
             say(5, f"{name} has the kind {e['kind']}, which is not one of the nine")
         if "subtype" in e and kind != "thing":
             say(5, f"{name} has a subtype and is not a thing")
@@ -133,7 +139,7 @@ def check(atlas, profiles=()):
                 say(10, f"{i['id']} is implied, and does not say who read it or whether the writer confirmed it")
         held = [frozenset(v["condition"]) | {("age", v.get("age"))} for v in e.get("variants", [])]
         if len(set(held)) != len(held):
-            say(9, f"two variants of {name} have the same condition")
+            say(9, f"two variants of {name} have the same condition and the same age")
         for v in e.get("variants", []):
             conditions(v["condition"], v["id"], say)
             if "from" in v:
@@ -187,12 +193,26 @@ def check(atlas, profiles=()):
                     say(7, f"{s['id']} lists {v}, which is not a variant of {x['element']}")
                 elif s["id"] not in owner[1]["scenes"]:
                     say(7, f"{s['id']} lists {v}, and the variant does not list the scene")
+            if "mentioned" in x.get("presence", []) and len(x["presence"]) > 1:
+                say(16, f"{x['element']} is mentioned in {s['id']} and is said to be there in another way too")
             if x.get("presence") == ["mentioned"] and any(k in x for k in ("variants", "carried", *USES)):
                 say(16, f"{x['element']} is only mentioned in {s['id']}, and the entry says how it is there")
     # 13
     for record, name, block in blocks(atlas):
         if "written_against" not in block:
             say(13, f"the {name} block on {record} does not say which version it was written against")
+    for d in atlas.get("detached", []):
+        if "written_against" not in d.get("block", {}):
+            say(13, f"the detached {d.get('namespace')} block of {d.get('record')} does not say which version it was written against")
+    # 21
+    for c in changes.values():
+        if "enters" in c:
+            entry = next((x for x in scenes.get(c["origin"], {}).get("elements", []) if x["element"] == c["element"]), {})
+            enters_in = variants.get((entry.get("variants") or [None])[0])
+            if c["attribute"] != "condition":
+                say(21, f"{c['id']} says enters and is not a change of condition")
+            elif enters_in and enters_in[1]["condition"] == c["prior"]:
+                say(21, f"{c['id']} says enters, and {c['origin']} shows the element as it was before")
     # 14, assumptions
     for a in atlas.get("assumptions", []):
         for i in a.get("elements", []):
@@ -252,8 +272,12 @@ def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 2
-    atlas, *profiles = (json.load(open(p, encoding="utf-8")) for p in argv[1:])
-    errors = check(atlas, profiles)
+    old_words = "--old-words" in argv
+    atlas, *profiles = (json.load(open(p, encoding="utf-8")) for p in argv[1:] if p != "--old-words")
+    if "world" not in atlas:
+        print(f"This is not an Atlas: its document is {atlas.get('document')!r}. claim_checks.py checks a claim.")
+        return 2
+    errors = check(atlas, profiles, old_words)
     for e in errors:
         print("error:", e)
     print(f"{len(errors)} error(s)")

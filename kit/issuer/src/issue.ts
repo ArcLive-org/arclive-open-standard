@@ -187,6 +187,12 @@ export interface Report {
     variants: Array<{ id: string; element: string; from: string }>;
     /** records kept from the version before in a scene read again, which the new reading did not find again */
     carried: Array<{ id: string; element: string; quote?: string }>;
+    /** elements of the parent that the pages now call something else, and that the reading tied to their old record. A
+     *  consent names a character by its identifier, so a person says whether each is the same one (3.6). */
+    renamed: Array<{ id: string; kind: string; was: string; now: string }>;
+    /** characters whose age the pages state in different words in different places. This issuer makes no variant for an
+     *  age (5.11, rule 8), so a person looks at whether one is needed. */
+    ages: Array<{ element: string; ages: Array<{ value: string; scene?: string }> }>;
     unlisted: Array<{ element: string; scene: number; quote: string }>;
     leftOut: Array<{ what: string; why: string }>;
     /** people and things the count reached in three scenes or more that the Atlas lists under no name, for a person to
@@ -264,6 +270,16 @@ export function finish(input: IssueInput, answers: readonly string[], join: 'uni
   const conditions = made.conditionRecords.filter((r) => toConfirm.has(r.id) && quoteOf.has(r.id)).map((r) => ({ id: r.id, element: r.element, ...(quoteOf.get(r.id) ? { quote: quoteOf.get(r.id) } : {}) }));
   const variantsToConfirm = atlas.world.elements.flatMap((e) => (e.variants ?? []).filter((v) => v.from && toConfirm.has(v.from)).map((v) => ({ id: v.id, element: e.id, from: v.from as string })));
   for (const s of atlas.world.scenes) if (s.when?.confirmed === false) unconfirmed.push({ id: s.id, what: 'when', ...(s.when.cite.quote ? { quote: s.when.cite.quote } : {}) });
+  const plain = (n: string): string => n.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  const nowNamed = new Map(atlas.world.elements.filter((e) => e.status !== 'retired').map((e) => [e.id, e] as const));
+  const renamed = (parent?.world.elements ?? []).flatMap((was) => {
+    const e = was.status === 'retired' ? undefined : nowNamed.get(was.id);
+    return !e || !was.names.length || e.names.some((n) => was.names.some((w) => plain(w) === plain(n))) ? [] : [{ id: e.id, kind: e.kind, was: was.names[0], now: e.names[0] }];
+  });
+  const ages = atlas.world.elements.flatMap((e) => {
+    const said = e.facts.filter((f) => f.attribute === 'age' && typeof f.value === 'string');
+    return new Set(said.map((f) => plain(f.value as string))).size < 2 ? [] : [{ element: e.id, ages: said.map((f) => ({ value: f.value as string, scene: f.cite.scene })) }];
+  });
   const paragraphs = input.script.blocks.filter((b) => b.text.trim()).length;
   const report: Report = {
     read: {
@@ -276,7 +292,7 @@ export function finish(input: IssueInput, answers: readonly string[], join: 'uni
       ...(answers.length > 1 ? { joined: join } : {}),
     },
     counts: { elements, retired, facts, changes: atlas.world.changes.length, variants, scenesWithStoryOrder: atlas.world.scenes.filter((s) => s.when).length },
-    unsure: { unconfirmed, conditions, variants: variantsToConfirm, carried: [...atlas.world.elements.flatMap((e) => e.facts.filter((f) => f.carried).map((f) => ({ id: f.id, element: e.id, ...(f.cite.quote ? { quote: f.cite.quote } : {}) }))), ...atlas.world.changes.filter((c) => c.carried).map((c) => ({ id: c.id, element: c.element, ...(c.evidence.quote ? { quote: c.evidence.quote } : {}) }))], unlisted: made.unlisted, leftOut: made.dropped },
+    unsure: { unconfirmed, conditions, variants: variantsToConfirm, carried: [...atlas.world.elements.flatMap((e) => e.facts.filter((f) => f.carried).map((f) => ({ id: f.id, element: e.id, ...(f.cite.quote ? { quote: f.cite.quote } : {}) }))), ...atlas.world.changes.filter((c) => c.carried).map((c) => ({ id: c.id, element: c.element, ...(c.evidence.quote ? { quote: c.evidence.quote } : {}) }))], renamed, ages, unlisted: made.unlisted, leftOut: made.dropped },
     guard,
     quoting: countQuotes(atlas, input.script.blocks),
     notes: [...made.notes, ...(parent && !sameIssuer ? ['The parent came from another issuer, so this Atlas has a new id (3.6).'] : []), ...(parent && !saltKept ? ['No key came with the parent, so the salt is new and every scene was read again (3.6).'] : [])],

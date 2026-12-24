@@ -2,6 +2,7 @@
   "arclive": "0.2.0",
   "document": "claim",
   "claim": "consent",
+  "test": true,
   "issuer": "likeness.example",
   "person": {
     "ref": "person:7c1d",
@@ -10,7 +11,7 @@
     "human_reviewed": true
   },
   "portrayal": {
-    "character": "el:mara",
+    "character": "el:923b1501",
     "production": "night-shift-pilot",
     "portrayal_type": "digital-replica",
     "likeness": [
@@ -33,12 +34,12 @@
   "issued_at": "2026-12-20T18:05:00Z",
   "entry": 1,
   "about": {
-    "atlas": "urn:uuid:5f0c7a52-1d3e-4b8a-9c61-2a7e4d90b113",
-    "atlas_version": "3"
+    "atlas": "urn:uuid:33a36be0-d9a1-4dd5-a397-44c8b6838f59",
+    "atlas_version": "1"
   },
   "brief": {
     "id": "https://studio.example/briefs/ns-mara-01",
-    "hash": "sha256:a58f638a2b83b05d63dad65197876f2af90bf2b238fb6089a0ab096da684da5f"
+    "hash": "sha256:90a9ef7b88930f3dfde13cfc1c3d15209d38114bf5b3f87a54d7b50baaba01ea"
   },
   "terms": {
     "kind": "agreed",
@@ -53,21 +54,21 @@
   "scope": {
     "scenes": [
       {
-        "scene": "scene:ep1-s01",
+        "scene": "scene:deb35a69",
         "status": "active",
-        "hash": "sha256:74566c07a62e309d50dbac7b5934fcd14418e7cfdfe66cde204088c06b725e5a",
+        "hash": "sha256:0b1ac3012cc427df9243fb231e570d092dbb1178a9d8b59ed950bca2aae37324",
         "initialed": {
           "at": "2026-12-20T18:02:00Z",
-          "hash": "sha256:74566c07a62e309d50dbac7b5934fcd14418e7cfdfe66cde204088c06b725e5a"
+          "hash": "sha256:0b1ac3012cc427df9243fb231e570d092dbb1178a9d8b59ed950bca2aae37324"
         }
       },
       {
-        "scene": "scene:ep1-s03",
+        "scene": "scene:6fc2a4e8",
         "status": "active",
-        "hash": "sha256:9ad2c70000000000000000000000000000000000000000000000000000000000",
+        "hash": "sha256:f01bcb43ad933a053ad08acf78922faa54c40385a2d69f22650ed34c7c3955ed",
         "initialed": {
           "at": "2026-12-20T18:03:00Z",
-          "hash": "sha256:9ad2c70000000000000000000000000000000000000000000000000000000000"
+          "hash": "sha256:f01bcb43ad933a053ad08acf78922faa54c40385a2d69f22650ed34c7c3955ed"
         }
       }
     ],
@@ -81,7 +82,7 @@
   },
   "consent_method": "sign",
   "instrument": {
-    "hash": "sha256:41ab77e0",
+    "hash": "sha256:444b369d034ac185ea4a97b288dedc4dfae15752309587c6bdf418cedd7b4fad",
     "meta_key": "https://likeness.example/instruments/k1"
   },
   "shown": {
@@ -90,7 +91,7 @@
   },
   "seal": {
     "standard": "example/unsigned",
-    "id": "sha256:00aa",
+    "id": "sha256:09c02688299f091f0e39f5868bd4c29bfcb572730369fa12702665a05e48bd2f",
     "at": "2026-12-20T18:05:00Z"
   }
 }

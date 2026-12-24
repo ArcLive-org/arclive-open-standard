@@ -28,6 +28,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from atlas_omc import from_omc, to_omc  # noqa: E402
 from check import check  # noqa: E402
+from claim_checks import check as check_claim, check_entries  # noqa: E402
+from covered_scenes import compare  # noqa: E402
 from fingerprint import document as fingerprint  # noqa: E402
 from parent_checks import check as check_parent  # noqa: E402
 
@@ -67,7 +69,7 @@ def atlas_tests(omc):
     report(not valid(atlas), "the example Atlas fits the schema", valid(atlas))
     report(not check(atlas, [profile]), "the example Atlas passes the Reader checks", check(atlas, [profile]))
     for path in sorted(glob.glob(os.path.join(ROOT, "examples", "*.json"))):
-        if not path.endswith("atlas.json"):
+        if not path.endswith(("atlas.json", "atlas-key.json")):
             found = valid(json.load(open(path, encoding="utf-8")), claims)
             report(not found, f"{os.path.basename(path)} fits the schema", found)
 
@@ -103,6 +105,16 @@ def atlas_tests(omc):
     catches(7, "a scene that lists another element's variant", lambda d: d["world"]["scenes"][0]["elements"][0].update(variants=[by_kind(d, "clothing")["variants"][0]["id"]]))
     catches(12, "a quote in an Atlas that says it has none", lambda d: d.update(citations="by-block"))
     catches(13, "an extension block that names no version", lambda d: first(d).update(extensions={"x-example": {}}))
+    catches(13, "a detached block that names no version", lambda d: d.update(detached=[{"record": first(d)["id"], "namespace": "x-example", "block": {}}]))
+    catches(1, "an element merged into nothing", lambda d: first(d).update(status="retired", merged_into="el:nobody"))
+    catches(16, "mentioned beside heard", lambda d: d["world"]["scenes"][0]["elements"][0].update(presence=["mentioned", "heard"]))
+    catches(5, "a kind from before the specification was public", lambda d: by_kind(d, "thing").update(kind="prop"))
+    catches(21, "enters on a change of use", lambda d: next(c for c in d["world"]["changes"] if c["attribute"] != "condition").update(enters=True))
+
+    def aged(d):
+        e = by_kind(d, "character")
+        e["variants"] = [{"id": "variant:aged.1", "condition": [], "scenes": []}, {"id": "variant:aged.2", "condition": [], "age": "eight", "scenes": []}]
+    report(not check(changed(aged)), "two variants with one condition and two ages are not one variant", check(changed(aged)))
     catches(14, "a member of something that is no group and no kind", lambda d: first(d).update(member_of=[by_kind(d, "thing")["id"]]))
     catches(17, "a count on a thing", lambda d: by_kind(d, "thing").update(count=2))
     catches(18, "facts past the depth", lambda d: d["work"].update(depth="inventory"))
@@ -126,7 +138,7 @@ def atlas_tests(omc):
     catches(20, "a cause that is a thing", lambda d: caused(d, by=by_kind(d, "thing")["id"]))
     catches(20, "a cause that is not in the change's scene", lambda d: caused(d, scene="another"))
     old = changed(lambda d: [e.update(kind={"thing": "prop", "clothing": "wardrobe"}.get(e["kind"], e["kind"])) for e in d["world"]["elements"]])
-    report(not check(old), "an Atlas made with the words prop and wardrobe is still read", check(old))
+    report(bool(check(old)) and not check(old, old_words=True), "an Atlas made with the words prop and wardrobe is read only when that is asked for", check(old, old_words=True))
 
     record = lambda term: {"document": "structure", "id": "urn:uuid:0b5e6f4c-8d1a-4b6e-9c2f-3a7d1e5b9c41", "atlas": {"id": atlas["id"], "version": atlas["version"]}, "issuer": atlas["issuer"],
                            "marks": [{"profile": profile["profile"], "term": term, "kind": "point", "at": {"scene": atlas["world"]["scenes"][0]["id"], "line": 2}}]}
@@ -147,12 +159,47 @@ def atlas_tests(omc):
     renamed["parent"]["fingerprint"] = fingerprint(before)
     report(check_parent(renamed, before)[0] == [], "the new word for an old kind is no correction", check_parent(renamed, before)[0])
 
+    # the examples agree with each other: three versions of one Atlas, and the consents about them
+    v = {n: load(f"examples/night-shift{x}.atlas.json") for n, x in (("1", ""), ("2", ".2"), ("3", ".3"))}
+    for n in "23":
+        report(not valid(v[n]) and not check(v[n]), f"version {n} of the example Atlas fits the schema and passes the Reader checks", valid(v[n]) + check(v[n]))
+        before = v[str(int(n) - 1)]
+        report(check_parent(v[n], before) == ([], []), f"version {n} of the example Atlas passes the parent checks", check_parent(v[n], before)[0])
+    entries = [load(f"examples/night-shift.consent{x}.json") for x in ("", ".entry-2", ".entry-3", ".open-call", ".open-call.entry-2")]
+    for c in entries:
+        found = check_claim(c, v[c["about"]["atlas_version"]])[0]
+        report(not found, f"entry {c['entry']} of {c['id']} passes the claim checks", found)
+    for now, was in ((1, 0), (2, 1), (4, 3)):
+        a, b = entries[now], entries[was]
+        found = check_entries(a, v[a["about"]["atlas_version"]], b, v[b["about"]["atlas_version"]])
+        report(not found, f"entry {a['entry']} of {a['id']} follows entry {b['entry']}", found)
+        rows = {sid: what for sid, what, _ in compare(b, v[b["about"]["atlas_version"]], v[a["about"]["atlas_version"]])}
+        report(rows == {x["scene"]: "changed" if x.get("changed") else "unchanged" for x in a["scope"]["scenes"]}, f"entry {a['entry']} of {a['id']} marks the scenes that changed", [rows])
+    signed, open_call = entries[0], entries[3]
+
+    def claim_catches(n, label, f, claim=signed, of="1"):
+        doc = copy.deepcopy(claim)
+        f(doc)
+        found = check_claim(doc, v[of])[0]
+        report(any(e.startswith(f"{n}:") for e in found), f"claim check {n} catches {label}", found)
+    claim_catches(1, "a claim about another version", lambda c: None, of="2")
+    claim_catches(2, "a scene that is not in the Atlas", lambda c: c["scope"]["scenes"][0].update(scene="scene:nowhere"))
+    claim_catches(2, "a character that is a thing", lambda c: c["portrayal"].update(character=by_kind(v["1"], "thing")["id"]))
+    claim_catches(3, "a scene's other fingerprint", lambda c: c["scope"]["scenes"][0].update(hash=c["scope"]["scenes"][1]["hash"]))
+    claim_catches(4, "a signed claim that rests on standing terms", lambda c: c["terms"].update(kind="policy"))
+    claim_catches(4, "reviewed with no person who looked", lambda c: c["person"].update(assurance="reviewed", human_reviewed=False))
+    claim_catches(6, "an unsigned claim that does not say it is a test", lambda c: c.pop("test"))
+    refuse = lambda label, claim: report(bool(valid(claim, claims)), "the schema refuses " + label)
+    refuse("a signed consent with no instrument", {k: x for k, x in signed.items() if k != "instrument"})
+    report("instrument" not in open_call and not valid(open_call, claims), "a consent under standing terms needs no instrument", valid(open_call, claims))
+
     # OMC form and back
     omc_errors = lambda doc: [f"{list(e.path)}: {e.message}" for e in Draft201909Validator(omc).iter_errors(to_omc(doc))]
     def round_trip(label, doc):
         found = omc_errors(doc)
         report(not found and from_omc(json.loads(json.dumps(to_omc(doc)))) == doc, "to OMC and back, nothing lost: " + label, found)
     round_trip("the example Atlas", atlas)
+    round_trip("the example Atlas at version 3", v["3"])
 
     def every_kind(d):
         for i, (kind, extra) in enumerate((("sound", {"essential": True, "essential_by": "person"}), ("group", {"count": 6}), ("world-rule", {}), ("character", {"is_kind": True}),
@@ -185,7 +232,7 @@ def main(argv):
     atlas_tests(json.loads(text))
     vectors = subprocess.run([sys.executable, "-I", "tools/fingerprint.py", "vectors/fingerprint-vectors.in.json"], cwd=ROOT, capture_output=True, text=True).stdout
     report(json.loads(vectors or "0") == load("vectors/fingerprint-vectors.json"), "the fingerprint vectors, in Python")
-    run("which scenes of a new version a consent covers (7.7)", sys.executable, "tools/covered_scenes.py")
+    run("which scenes of a new version a consent covers (7.7)", sys.executable, "tools/covered_scenes.py", "--cases")
     node = shutil.which("node")
     if node:
         out = subprocess.run([node, "tools/fingerprint.mjs", "vectors/fingerprint-vectors.in.json"], cwd=ROOT, capture_output=True, text=True).stdout

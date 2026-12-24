@@ -3,8 +3,16 @@ and which of them changed.
 
 It reads fingerprints and the Atlas's own records only. It never sees a line of the script.
 It does not make the check against the terms. That is the likeness registry's own work.
-Run:  python tools/covered_scenes.py           (runs the cases at the bottom)
+
+Usage:
+    python tools/covered_scenes.py CLAIM.json PINNED-ATLAS.json LATER-ATLAS.json
+    python tools/covered_scenes.py --cases           (runs the cases at the bottom)
+
+CLAIM is a consent entry, PINNED-ATLAS the version it names, and LATER-ATLAS a later version.
 """
+import json
+import sys
+
 from fingerprint import block, scene as scene_print
 
 SALT = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
@@ -23,7 +31,6 @@ def scope(covered_ids, old, new, records=True):
     covered = [s for s in old if s["id"] in covered_ids]
     run = [(b, s) for s in covered for b in s["blocks"]]                    # the covered blocks, end to end
     used = [False] * len(run)
-    by_hash = {s["hash"]: s for s in covered}
     out = {}
 
     def take(blocks, own=None, must=False):
@@ -41,7 +48,8 @@ def scope(covered_ids, old, new, records=True):
         return took
 
     def status(s):
-        was = by_hash.get(s["hash"])
+        same = [c for c in covered if c["hash"] == s["hash"]]
+        was = next((c for c in same if c["id"] == s["id"]), same[0] if same else None)
         if was is None:
             return "changed"
         if records and (not s["elements"] <= was["elements"] or s["state"] != was["state"]):
@@ -64,7 +72,80 @@ def scope(covered_ids, old, new, records=True):
     return out
 
 
-if __name__ == "__main__":
+def seen(atlas, character):
+    """An Atlas's scenes in the shape scope() reads: who and what is present, and the character's state in each (7.7)."""
+    # the state a variant stands for, and not its number: an element with no variants is in no condition
+    state = {v["id"]: [v["condition"], v.get("age")] for e in atlas["world"]["elements"] for v in e.get("variants", [])}
+    states = lambda x: [state.get(v, v) for v in x.get("variants", [])] or [[[], None]]
+    out = []
+    for s in sorted(atlas["world"]["scenes"], key=lambda s: s["told_order"]):
+        there = [x for x in s.get("elements", []) if x.get("presence") != ["mentioned"]]
+        me = next((x for x in there if x["element"] == character), {})
+        look = sorted([x["element"], key, states(x)] for x in there for key in ("worn_by", "held_by") if character in x.get(key, []))
+        out.append({"id": s["id"], "elements": {x["element"] for x in there}, "blocks": s["blocks"], "hash": s["hash"], "omitted": bool(s.get("omitted")),
+                    "state": {"presence": sorted(me.get("presence", [])), "condition": states(me), "look": look}})
+    return out
+
+
+def compare(claim, pinned, later):
+    """What each covered scene is in the later version: [(scene id, 'unchanged' | 'changed' | 'removed' | 'omitted', why)]."""
+    character = claim["portrayal"]["character"]
+    old, new = seen(pinned, character), seen(later, character)
+    covered = {x["scene"] for x in claim["scope"]["scenes"] if x["status"] != "removed"}
+    was, now = {s["id"]: s for s in old}, {s["id"]: s for s in new}
+    fresh = (later.get("parent") or {}).get("salt") == "new"
+    rows = []
+    for sid, what in scope(covered, old, new).items():
+        a, b = was.get(sid), now.get(sid)
+        why = []
+        if fresh and what != "removed":
+            what, why = "changed", ["the later Atlas has a new salt, so no fingerprint can be compared"]
+        elif b and b["omitted"]:
+            what = "omitted"
+        elif a and b and a["omitted"]:
+            what, why = "changed", ["it was omitted and is back"]
+        elif what == "changed":
+            if not a:
+                why.append("covered text under another identifier")
+            elif a["hash"] != b["hash"]:
+                why.append("its text changed")
+            if a and b["elements"] - a["elements"]:
+                why.append("new in it: " + ", ".join(sorted(b["elements"] - a["elements"])))
+            if a:
+                why += [f"the character's {key} differs" for key in ("presence", "condition", "look") if a["state"][key] != b["state"][key]]
+        rows.append((sid, what, "; ".join(why)))
+    return rows
+
+
+def main(argv):
+    if argv == ["--cases"]:
+        return cases_pass()
+    if len(argv) != 3:
+        print(__doc__)
+        return 2
+    claim, pinned, later = (json.load(open(p, encoding="utf-8")) for p in argv)
+    if claim.get("claim") != "consent":
+        print("The first file is not a consent claim.")
+        return 2
+    about = claim["about"]
+    if (about["atlas"], about["atlas_version"]) != (pinned["id"], pinned["version"]):
+        print(f"The claim is about {about['atlas']} version {about['atlas_version']}, and the second file is {pinned['id']} version {pinned['version']}.")
+        return 2
+    if later["id"] != pinned["id"] and (later.get("parent") or {}).get("id") != pinned["id"]:
+        print("Note: the third file neither has the second one's identifier nor names it as its parent. Its line of parents was not followed back.")
+    rows = compare(claim, pinned, later)
+    names = lambda atlas: next((e["names"] for e in atlas["world"]["elements"] if e["id"] == claim["portrayal"]["character"]), [])
+    plain = lambda atlas: [n["text"] if isinstance(n, dict) else n for n in names(atlas)]
+    if plain(pinned)[:1] != plain(later)[:1]:
+        print(f"The character was {', '.join(plain(pinned)) or 'not in the Atlas'} and is now {', '.join(plain(later)) or 'not in the Atlas'}. A new name changes every scene with a cue (7.7).")
+    for sid, what, why in rows:
+        print(f"{sid}: {what}{' (' + why + ')' if why else ''}")
+    waits = sum(1 for _, what, _ in rows if what == "changed")
+    print(f"{len(rows)} scene(s) in scope, {waits} to check against the terms. This tool does not make that check.")
+    return 0
+
+
+def cases_pass():
     A = [("heading", "INT. CORNER STORE - NIGHT"), ("action", "Mara opens the cooler and takes out the last carton."),
          ("character", "MARA"), ("dialogue", "Don't touch that."), ("action", "She counts the till."),
          ("character", "MARA"), ("dialogue", "What?")]
@@ -105,3 +186,8 @@ if __name__ == "__main__":
         bad += not ok
         print("PASS" if ok else "FAIL", name, "" if ok else ("got %r want %r" % (got, want)))
     print(len(cases) - bad, "of", len(cases), "cases pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,7 +1,7 @@
 {
   "arclive": "0.2.0",
   "document": "atlas",
-  "id": "urn:uuid:7cadf0db-4cd5-4ee8-a3a3-c18e932ed3fc",
+  "id": "urn:uuid:33a36be0-d9a1-4dd5-a397-44c8b6838f59",
   "version": "1",
   "issuer": {
     "id": "https://issuer.example/arclive",
@@ -12,8 +12,9 @@
     "kind": "short",
     "language": "en",
     "script": {
-      "hash": "sha256:388eb105c80ff46ac0a6a29077e35a597392358200dd00bf89cba98579a334b8",
-      "recipe": 1
+      "hash": "sha256:b302b7fc7b70ead32f9d202574667a89edebbef823132a2baad3a1421f8f375e",
+      "recipe": 1,
+      "draft": "1"
     },
     "depth": "states",
     "made": {
@@ -28,7 +29,7 @@
     "attribute_list": "0.4",
     "elements": [
       {
-        "id": "el:abfc3f36",
+        "id": "el:2e4f20eb",
         "kind": "character",
         "names": [
           "THEO",
@@ -36,12 +37,12 @@
         ],
         "facts": [
           {
-            "id": "fact:a6b511e3",
+            "id": "fact:4e3cc204",
             "attribute": "age",
             "value": "fifties",
             "grade": "stated",
             "cite": {
-              "scene": "scene:6b723032",
+              "scene": "scene:d966cd97",
               "line": 2,
               "quote": "THEO VANCE, fifties, jumps from the cab."
             },
@@ -52,7 +53,7 @@
         "essential_by": "person"
       },
       {
-        "id": "el:14c33878",
+        "id": "el:923b1501",
         "kind": "character",
         "names": [
           "MARA",
@@ -60,12 +61,12 @@
         ],
         "facts": [
           {
-            "id": "fact:f1ea85ed",
+            "id": "fact:609bbbb7",
             "attribute": "age",
             "value": "thirties",
             "grade": "stated",
             "cite": {
-              "scene": "scene:75e13dc3",
+              "scene": "scene:deb35a69",
               "line": 2,
               "quote": "MARA OKAFOR, thirties, in clean blue scrubs, checks the stretcher straps."
             },
@@ -76,7 +77,7 @@
         "essential_by": "person"
       },
       {
-        "id": "el:9757e7c6",
+        "id": "el:f8479f22",
         "kind": "place",
         "names": [
           "AMBULANCE BAY"
@@ -84,18 +85,18 @@
         "facts": []
       },
       {
-        "id": "el:10154c89",
+        "id": "el:055964f0",
         "kind": "place",
         "names": [
           "AMBULANCE 12"
         ],
         "facts": [],
+        "within": "el:d3d60b9b",
         "essential": true,
-        "essential_by": "person",
-        "within": "el:8e75742f"
+        "essential_by": "person"
       },
       {
-        "id": "el:71557cb1",
+        "id": "el:617d4048",
         "kind": "place",
         "names": [
           "LOCKER ROOM"
@@ -103,46 +104,46 @@
         "facts": []
       },
       {
-        "id": "el:7b9b0350",
+        "id": "el:c359e691",
         "kind": "character",
         "names": [
           "the patient"
         ],
         "facts": [
           {
-            "id": "fact:596468a2",
+            "id": "fact:c1e10579",
             "attribute": "condition",
             "value": [
               "injured"
             ],
             "grade": "stated",
             "cite": {
-              "scene": "scene:6b723032",
+              "scene": "scene:d966cd97",
               "line": 4,
               "quote": "Male, forty, chest wound."
             },
             "by": "script"
           }
         ],
-        "essential": true,
-        "essential_by": "person",
         "variants": [
           {
-            "id": "variant:7b9b0350.1",
+            "id": "variant:c359e691.1",
             "condition": [
               "injured"
             ],
-            "from": "fact:596468a2",
-            "since": "scene:6b723032",
+            "from": "fact:c1e10579",
+            "since": "scene:d966cd97",
             "scenes": [
-              "scene:6b723032",
-              "scene:860c9d60"
+              "scene:d966cd97",
+              "scene:6fc2a4e8"
             ]
           }
-        ]
+        ],
+        "essential": true,
+        "essential_by": "person"
       },
       {
-        "id": "el:8e75742f",
+        "id": "el:d3d60b9b",
         "kind": "thing",
         "subtype": "vehicle",
         "names": [
@@ -151,7 +152,7 @@
         "facts": []
       },
       {
-        "id": "el:d0ab63d6",
+        "id": "el:9a12e62c",
         "kind": "clothing",
         "names": [
           "blue scrubs",
@@ -160,45 +161,45 @@
         ],
         "facts": [
           {
-            "id": "fact:e4dfed97",
+            "id": "fact:4af90556",
             "attribute": "worn_by",
-            "value": "el:14c33878",
+            "value": "el:923b1501",
             "grade": "stated",
             "cite": {
-              "scene": "scene:75e13dc3",
+              "scene": "scene:deb35a69",
               "line": 2,
               "quote": "MARA OKAFOR, thirties, in clean blue scrubs, checks the stretcher straps."
             },
             "by": "script"
           }
         ],
-        "essential": true,
-        "essential_by": "person",
         "variants": [
           {
-            "id": "variant:d0ab63d6.1",
+            "id": "variant:9a12e62c.1",
             "condition": [],
             "scenes": [
-              "scene:75e13dc3",
-              "scene:6b723032"
+              "scene:deb35a69",
+              "scene:d966cd97"
             ]
           },
           {
-            "id": "variant:d0ab63d6.2",
+            "id": "variant:9a12e62c.2",
             "condition": [
               "bloodstained"
             ],
-            "from": "change:79b58466",
-            "since": "scene:860c9d60",
+            "from": "change:10acc560",
+            "since": "scene:6fc2a4e8",
             "scenes": [
-              "scene:860c9d60",
-              "scene:07aab0f9"
+              "scene:6fc2a4e8",
+              "scene:6fbcb881"
             ]
           }
-        ]
+        ],
+        "essential": true,
+        "essential_by": "person"
       },
       {
-        "id": "el:f843c7da",
+        "id": "el:928ce28a",
         "kind": "thing",
         "names": [
           "silver locket",
@@ -206,12 +207,12 @@
         ],
         "facts": [
           {
-            "id": "fact:4c839c26",
+            "id": "fact:4b2f227d",
             "attribute": "held_by",
-            "value": "el:14c33878",
+            "value": "el:923b1501",
             "grade": "stated",
             "cite": {
-              "scene": "scene:75e13dc3",
+              "scene": "scene:deb35a69",
               "line": 5,
               "quote": "Mara pulls a silver locket from her pocket and kisses it."
             },
@@ -234,48 +235,48 @@
     ],
     "scenes": [
       {
-        "id": "scene:75e13dc3",
+        "id": "scene:deb35a69",
         "told_order": 1,
         "heading": {
           "setting": "INT",
-          "place": "el:9757e7c6",
+          "place": "el:f8479f22",
           "time": "NIGHT"
         },
         "moment": "moment:1",
-        "hash": "sha256:722cd8146b30a4c1be92efd43fa3cfff21958de70b61f6657e0ad6441265103d",
+        "hash": "sha256:0b1ac3012cc427df9243fb231e570d092dbb1178a9d8b59ed950bca2aae37324",
         "blocks": [
-          "hmac-sha256:4bcfeb8c4b5b4f2fe7d09663b14a6776af490648838474190486e937ad9c3684",
-          "hmac-sha256:1c8485fba14d85105c1fd4e02e6dfdcbd1476636cc841207831d179c387d1fe7",
-          "hmac-sha256:db73d1b2991439412ec78c1dcacb1267b82085a5febe8815e2c1121e7357500b",
-          "hmac-sha256:5488e86f1107536929f2d661ef0ca88e75b907eff49f25854973f6c54b32b98a",
-          "hmac-sha256:25666b9f0d788d781d689109db93c76c4b66b2720153aac49638478c6dfcc9fd"
+          "hmac-sha256:2c736b112d6c890db64ef21638a8c7d4f6808f34cf3952917a814b18640b195e",
+          "hmac-sha256:873830245e4f0d386b33972ebebed9a8ccd1c9e98249517ca1e2f2ba5697631c",
+          "hmac-sha256:1e9291e0b9c5b9b1f547a09c74e356cab68eb6bff4b0900c298e0ab4f05799dc",
+          "hmac-sha256:b4968aa4a6f1e5565b870eb0d946798623ab729c69c035c674fc8ad4b0616cc5",
+          "hmac-sha256:aa45bec1bef990b05fd03f147da7da270268bc3b405d649c664b02fb8e7e805f"
         ],
         "elements": [
           {
-            "element": "el:abfc3f36",
+            "element": "el:2e4f20eb",
             "presence": [
               "heard"
             ]
           },
           {
-            "element": "el:14c33878"
+            "element": "el:923b1501"
           },
           {
-            "element": "el:9757e7c6"
+            "element": "el:f8479f22"
           },
           {
-            "element": "el:d0ab63d6",
+            "element": "el:9a12e62c",
             "variants": [
-              "variant:d0ab63d6.1"
+              "variant:9a12e62c.1"
             ],
             "worn_by": [
-              "el:14c33878"
+              "el:923b1501"
             ]
           },
           {
-            "element": "el:f843c7da",
+            "element": "el:928ce28a",
             "held_by": [
-              "el:14c33878"
+              "el:923b1501"
             ]
           }
         ],
@@ -289,48 +290,48 @@
         }
       },
       {
-        "id": "scene:6b723032",
+        "id": "scene:d966cd97",
         "told_order": 2,
         "heading": {
           "setting": "EXT",
-          "place": "el:9757e7c6",
+          "place": "el:f8479f22",
           "time": "CONTINUOUS"
         },
         "moment": "moment:2",
-        "hash": "sha256:b774d2d9a761b74ab723cfa3a2c1d65420457bfd058c2dcef7854b9f0fba2cd1",
+        "hash": "sha256:fdea7b3b1bd4ba92c7c270dc16467bbb9a73175f77b840f8e9a414e0d7cdb6e8",
         "blocks": [
-          "hmac-sha256:09d3818a5937623af8d8ef48b1ac4dfbb4b7b07b5c7012d19beec8b2e1b07c3b",
-          "hmac-sha256:55493c5279b70ff6d25b62cd7c4c899247619c9750083ac53f5e747332230fe9",
-          "hmac-sha256:52b69632947fa01ad81f97b74cb56e49cfdb97cb0530e9b1f2c1aac0912bb935",
-          "hmac-sha256:db0e48dbf89d7d172e2d08cc14ed63bd015a7d5466af316a62bafb85789efb7d",
-          "hmac-sha256:fcc105fad093b9f099f444a8f776c5e12fe7a64bbc42118e47b88237db9cac67"
+          "hmac-sha256:faede8df5e8ba2cddae7abe9e430bd8f9ea93ae2672ec2abaf29973f2a112543",
+          "hmac-sha256:94fccfc261035efbf94c2731292132a08772303a872695fe0c00752454d9cd81",
+          "hmac-sha256:c985690d5cd4d71a55fa54e91950598a7c1882a55bb782f7afbd58763a0ac1a1",
+          "hmac-sha256:ad9a716a11cf55d46a32bcce89009a322e386872b6dec56afa43a69c411e4b61",
+          "hmac-sha256:a7a28f7c0456d1733d399970861d599d926c6c41a0d0b481f7d741b4790878cf"
         ],
         "elements": [
           {
-            "element": "el:abfc3f36"
+            "element": "el:2e4f20eb"
           },
           {
-            "element": "el:14c33878"
+            "element": "el:923b1501"
           },
           {
-            "element": "el:9757e7c6"
+            "element": "el:f8479f22"
           },
           {
-            "element": "el:7b9b0350",
+            "element": "el:c359e691",
             "variants": [
-              "variant:7b9b0350.1"
+              "variant:c359e691.1"
             ]
           },
           {
-            "element": "el:8e75742f"
+            "element": "el:d3d60b9b"
           },
           {
-            "element": "el:d0ab63d6",
+            "element": "el:9a12e62c",
             "variants": [
-              "variant:d0ab63d6.1"
+              "variant:9a12e62c.1"
             ],
             "worn_by": [
-              "el:14c33878"
+              "el:923b1501"
             ],
             "carried": true
           }
@@ -345,55 +346,55 @@
         }
       },
       {
-        "id": "scene:860c9d60",
+        "id": "scene:6fc2a4e8",
         "told_order": 3,
         "heading": {
           "setting": "INT",
-          "place": "el:10154c89",
+          "place": "el:055964f0",
           "time": "CONTINUOUS"
         },
         "moment": "moment:3",
-        "hash": "sha256:1afe3b918403524e89bcaed5ac1cf204815f15de573dea2737ae69743acc0442",
+        "hash": "sha256:f01bcb43ad933a053ad08acf78922faa54c40385a2d69f22650ed34c7c3955ed",
         "blocks": [
-          "hmac-sha256:f6679d5d12850065113c5044c874be1603e95e7ff9f8b0fa7e59424b3486dff8",
-          "hmac-sha256:174561c13a14cc8e85112215d99fc13c4b08b6f1f268f0e807286a1c739a1751",
-          "hmac-sha256:722e96048c54d5a7a537ad5ecbc0c56cb61c41e8460d0792e5d853f4fe5643bc",
-          "hmac-sha256:1889e1444416445d8a2d12e23e1a8957c21284c0a0c5f0395b5d9f63e13f740b",
-          "hmac-sha256:92c0cb6f6b3e7fda28c71c963a4e09bda38de9fc1f33c547e81be6cd066c3e8f"
+          "hmac-sha256:be175bc6d8535e1511d4bd1f7e67634d652269985bcaeb1537abc0f98d2954ae",
+          "hmac-sha256:78a6906f98c3d73ba93b6e632fdb1453a5700a454890d94741451fb91a3f0491",
+          "hmac-sha256:4c9ce409ba9efef3b2190044858bdf542d7fc46737002573483db2a873bd94bc",
+          "hmac-sha256:48fa1bb7e01997b84d050c81012b88ffb61124750a3282e36cd6d13c48c2d76d",
+          "hmac-sha256:f2c4f722d3cbe738dfb811345aa6d4de5cae301a035e344448f9541e9bea9e7c"
         ],
         "elements": [
           {
-            "element": "el:14c33878"
+            "element": "el:923b1501"
           },
           {
-            "element": "el:10154c89"
+            "element": "el:055964f0"
           },
           {
-            "element": "el:7b9b0350",
+            "element": "el:c359e691",
             "variants": [
-              "variant:7b9b0350.1"
+              "variant:c359e691.1"
             ]
           },
           {
-            "element": "el:8e75742f"
+            "element": "el:d3d60b9b"
           },
           {
-            "element": "el:d0ab63d6",
+            "element": "el:9a12e62c",
             "variants": [
-              "variant:d0ab63d6.2"
+              "variant:9a12e62c.2"
             ],
             "worn_by": [
-              "el:14c33878"
+              "el:923b1501"
             ]
           },
           {
-            "element": "el:f843c7da",
+            "element": "el:928ce28a",
             "held_by": [
-              "el:14c33878",
+              "el:923b1501",
               "none"
             ],
             "location": [
-              "el:8e75742f"
+              "el:d3d60b9b"
             ]
           },
           {
@@ -410,51 +411,51 @@
         }
       },
       {
-        "id": "scene:07aab0f9",
+        "id": "scene:6fbcb881",
         "told_order": 4,
         "heading": {
           "setting": "INT",
-          "place": "el:71557cb1",
+          "place": "el:617d4048",
           "time": "LATER"
         },
         "moment": "moment:4",
-        "hash": "sha256:7974ba5d14a0a9364613274430d4f775ff078ea6d3ce306f9935faf22243b2fc",
+        "hash": "sha256:83284ae3174120f8a1e24d9c27bc2b2c2c41f54aac4fceb1f4780ea19c377ef5",
         "blocks": [
-          "hmac-sha256:68f67517fa2387b16ad3a87cbc7469a86b051be1dcbdc2ed9cfeeac563fc69f5",
-          "hmac-sha256:5cbd7f7c73622f42ac38b4796fa17ddee3697b32093740611a3247dd0f5078e3",
-          "hmac-sha256:5e11de01b29685f091bfe5391c95a6385afbedcd75b04e04406c4222b3398d01",
-          "hmac-sha256:52b69632947fa01ad81f97b74cb56e49cfdb97cb0530e9b1f2c1aac0912bb935",
-          "hmac-sha256:1ce695cfd812f3dd71b2919206e99541f7268c7118845699c3bf2902e680a56c",
-          "hmac-sha256:4a0da2e963d465ede03f75ab6d4b8e5e81d863017d96600a926f6d84138c18bf"
+          "hmac-sha256:785f2b6527ea52cbc72338600ff7a9d974307a5edf9d5fc7cde22216c97c1313",
+          "hmac-sha256:79da1257c45f9e7407b3c67d3e21e0c1d7fc6e8f8bea7742100e23de9c8187a1",
+          "hmac-sha256:77f66aa2e07c0667f3a5b4fe8546a8cdba708d6dd75e1c1ae0e6b2fa233d3792",
+          "hmac-sha256:c985690d5cd4d71a55fa54e91950598a7c1882a55bb782f7afbd58763a0ac1a1",
+          "hmac-sha256:3d29fcd346c99c11c61651b07422aadd2c2db9184c1d484872b4cd3ae8dcb5f1",
+          "hmac-sha256:a09a4790fce4e7b9970742c592aae0c9eb8516f14c6cc6e4b3bdaee80ffe46d6"
         ],
         "elements": [
           {
-            "element": "el:abfc3f36"
+            "element": "el:2e4f20eb"
           },
           {
-            "element": "el:14c33878"
+            "element": "el:923b1501"
           },
           {
-            "element": "el:71557cb1"
+            "element": "el:617d4048"
           },
           {
-            "element": "el:d0ab63d6",
+            "element": "el:9a12e62c",
             "variants": [
-              "variant:d0ab63d6.2"
+              "variant:9a12e62c.2"
             ],
             "worn_by": [
-              "el:14c33878",
+              "el:923b1501",
               "none"
             ]
           },
           {
-            "element": "el:f843c7da",
+            "element": "el:928ce28a",
             "held_by": [
-              "el:abfc3f36",
-              "el:14c33878"
+              "el:2e4f20eb",
+              "el:923b1501"
             ],
             "location": [
-              "el:8e75742f",
+              "el:d3d60b9b",
               "none"
             ]
           }
@@ -489,92 +490,93 @@
     ],
     "changes": [
       {
-        "id": "change:79b58466",
-        "element": "el:d0ab63d6",
+        "id": "change:10acc560",
+        "element": "el:9a12e62c",
         "attribute": "condition",
         "prior": [],
         "result": [
           "bloodstained"
         ],
         "at": "moment:3",
-        "origin": "scene:860c9d60",
+        "origin": "scene:6fc2a4e8",
         "evidence": {
-          "scene": "scene:860c9d60",
+          "scene": "scene:6fc2a4e8",
           "line": 2,
           "quote": "Her scrubs are red to the elbow."
         },
-        "verification": "script"
+        "verification": "script",
+        "enters": true
       },
       {
-        "id": "change:2cd19d9c",
-        "element": "el:f843c7da",
+        "id": "change:c8a33c6d",
+        "element": "el:928ce28a",
         "attribute": "held_by",
-        "prior": "el:14c33878",
+        "prior": "el:923b1501",
         "result": "none",
         "at": "moment:3",
-        "origin": "scene:860c9d60",
+        "origin": "scene:6fc2a4e8",
         "evidence": {
-          "scene": "scene:860c9d60",
+          "scene": "scene:6fc2a4e8",
           "line": 5,
           "quote": "The locket slips from her pocket and skids under the stretcher."
         },
         "verification": "script"
       },
       {
-        "id": "change:6ca5e103",
-        "element": "el:f843c7da",
+        "id": "change:6d50d1de",
+        "element": "el:928ce28a",
         "attribute": "location",
         "prior": "unstated",
-        "result": "el:8e75742f",
+        "result": "el:d3d60b9b",
         "at": "moment:3",
-        "origin": "scene:860c9d60",
+        "origin": "scene:6fc2a4e8",
         "evidence": {
-          "scene": "scene:860c9d60",
+          "scene": "scene:6fc2a4e8",
           "line": 5,
           "quote": "The locket slips from her pocket and skids under the stretcher."
         },
         "verification": "script"
       },
       {
-        "id": "change:aa180dc2",
-        "element": "el:d0ab63d6",
+        "id": "change:5dce1a13",
+        "element": "el:9a12e62c",
         "attribute": "worn_by",
-        "prior": "el:14c33878",
+        "prior": "el:923b1501",
         "result": "none",
         "at": "moment:4",
-        "origin": "scene:07aab0f9",
+        "origin": "scene:6fbcb881",
         "evidence": {
-          "scene": "scene:07aab0f9",
+          "scene": "scene:6fbcb881",
           "line": 2,
           "quote": "Mara peels off the bloodied scrubs and drops them in the bin."
         },
         "verification": "script"
       },
       {
-        "id": "change:b3ce9fe1",
-        "element": "el:f843c7da",
+        "id": "change:ab761bb2",
+        "element": "el:928ce28a",
         "attribute": "held_by",
         "prior": "unstated",
-        "result": "el:abfc3f36",
+        "result": "el:2e4f20eb",
         "at": "moment:4",
-        "origin": "scene:07aab0f9",
+        "origin": "scene:6fbcb881",
         "evidence": {
-          "scene": "scene:07aab0f9",
+          "scene": "scene:6fbcb881",
           "line": 3,
           "quote": "Theo holds out the silver locket."
         },
         "verification": "script"
       },
       {
-        "id": "change:c7ca6705",
-        "element": "el:f843c7da",
+        "id": "change:d877893e",
+        "element": "el:928ce28a",
         "attribute": "held_by",
-        "prior": "el:abfc3f36",
-        "result": "el:14c33878",
+        "prior": "el:2e4f20eb",
+        "result": "el:923b1501",
         "at": "moment:4",
-        "origin": "scene:07aab0f9",
+        "origin": "scene:6fbcb881",
         "evidence": {
-          "scene": "scene:07aab0f9",
+          "scene": "scene:6fbcb881",
           "line": 6,
           "quote": "Mara takes it and closes her fist around it."
         },

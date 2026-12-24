@@ -59,7 +59,7 @@ export function readKeyFile(body: string, atlas: Atlas): AtlasKey {
   }
   if (key.document !== 'atlas-key' || !/^[0-9a-f]{64}$/.test(key.salt ?? '')) throw new Error("That file isn't an Atlas key.");
   if (key.atlas !== atlas.id) throw new Error('That key belongs to a different Atlas.');
-  if (key.atlas_version === atlas.version && key.atlas_fingerprint !== documentPrint(atlas)) throw new Error('That Atlas file has been changed since the key was made.');
+  if (key.atlas_version === atlas.version && key.atlas_fingerprint !== documentPrint(atlas)) throw new Error('That Atlas file has been changed since the key was made. A tool that changes an Atlas, such as one where a person tags what is essential, writes its key file again with keyFile().');
   // a table is trusted only for the version it was written with
   const table = key.atlas_version === atlas.version ? key.table : undefined;
   return { ...(key as AtlasKey), ...(table ? { table } : { table: undefined }) };

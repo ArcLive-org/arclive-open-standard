@@ -112,14 +112,29 @@ An Atlas never holds its salt. The salt keys the fingerprints of the script's li
 
 The key file also holds this issuer's table: which heading each scene id was given to, and the number given to each variant. With it, an issuer that keeps nothing between drafts gives each draft the ids it would have given had it kept them. Another issuer may use the salt alone.
 
+The key file names the fingerprint of its Atlas. A tool that changes the Atlas after the issuer made it, such as one where a person tags what is essential or confirms a reading, writes the key file again with `keyFile()` (`src/salt-file.ts`). Otherwise the next draft is refused.
+
+## Read the result against the script
+
+An Atlas that passes every check can still be wrong. The checks find a string that is not on the pages. They do not find a thing the reading missed. Read the Atlas scene by scene beside the script, and read these lists in the report, under `unsure`:
+
+* `renamed`: what the pages now call by another name, and the reading tied to its old record. **Have a person confirm each one before a consent relies on it.** A consent names a character by identifier, so it follows the character to the new name.
+* `ages`: characters whose age is stated in different words in different places. This issuer makes no variant for an age (5.11, rule 8).
+* `conditions`, `variants` and `unconfirmed`: what one reading alone found, or read from a cause.
+* `carried`: what was kept from the parent and not found again.
+* `leftOut`: lines of the reading that were not used, each with why.
+
+What this issuer does not do: it cannot tell a change the pages show from one that took place before the scene, when the first line to show the element is the line of the change. It marks that change `enters: true` (5.7), which is what the pages say. It does not record who carries an animal or a child (5.2).
+
 ## Options
 
 | Option | |
 |---|---|
-| `--title`, `--kind`, `--language`, `--draft` | The work. `--kind` is feature, short, series, micro-series, episode or other. |
+| `--title`, `--kind`, `--language`, `--draft` | The work. `--kind` is feature, short, series, micro-series, episode or other. The default is feature, whatever the script's length. |
 | `--issuer-id`, `--issuer-name` | Who issues the Atlas (3.5). Required: an https address under the issuer's domain, or a `urn:uuid:`. |
 | `--envoy` | The name the issuer's readings carry in `by`. Default `envoy:<issuer host>/reading`. |
 | `--people FILE` | Optional. The writer's own list of characters: `[{ "name": "MARA", "cues": ["MARA", "MARA (V.O.)"] }]`. |
+| `--made model\|person\|rules` | `finish` and `run`: what made the reading (3.5). The default is model, so say `person` when a person wrote it. |
 | `--answer FILE` | `finish`: the reading. Give it twice to join two readings. |
 | `--join union\|agreed` | Two readings: keep what either found, or only what both found. |
 | `--sections N` | `run`: read in sections of about N scenes, each told what the sections before it found. A first version of more than 30 scenes is read in sections of about 25 unless `--sections 0` is given. |

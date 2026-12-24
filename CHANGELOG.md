@@ -9,11 +9,33 @@ The version of the specification is at the top of [`SPEC.md`](SPEC.md). The kit'
 * **The four words of `person.assurance` are defined** (7.1), so that no two registries use them differently: `self`, `reviewed`, `verified` and `attested`. Each says what was done, and none includes another. `verified` needs a check of legal identity, and `reviewed` needs a person who looked. The schemas are the same. **A claim that says `verified` with no such check no longer holds to the specification.**
 * A person's record may be held by a service that checks people, as well as by a likeness registry (7.1).
 
+The rest of this list comes from a first-time implementer's faults, found on the files of this repository alone.
+
+* The members of `world` are listed (5).
+* **A change may carry `enters`** (5.7): the element comes into the scene already in the new state. With it, a Reader can derive every variant from the records, as 5.11 promises. Before, nothing said which of two rules a change fell under.
+* Two variants may have one condition and two ages (12.1, check 9). The text of 5.11 already said so.
+* **`instrument` is required only on a consent that was signed** (7.5). The schema required it on every one.
+* 7.7 says what a likeness registry compares when a scene changed, what makes a use outside the terms, and what a new name does to a consent. An element with no variants is the same as one with no condition, so a first injury late in a script changes no scene before it.
+* `usages`, `territory` and `term` have a stated form (7.5). A term runs from the first entry unless the terms say otherwise.
+* A claim made without early access to the seal MAY carry `example/unsigned`, with `test: true` (8.4).
+* 12.1 has a check 21, for `enters`. Checks 1, 13 and 16 name cases they left unsaid.
+
+### The tools and the examples
+
+* `tools/claim_checks.py` makes the checks on a claim and its Atlas, and on two entries. `tools/fits.py` checks a file against its schema.
+* `tools/covered_scenes.py` takes a consent and two Atlas versions. Before, it ignored them and ran its own cases.
+* `tools/check.py` reads the old kinds `prop` and `wardrobe` only with `--old-words`, and catches three faults it let pass.
+* The examples belong together: three versions of one Atlas, and consents about those versions.
+
 ### The kit
 
 * **The service's notice is small, and follows Standard Webhooks 1.0.0.** It says which job is done and which version it made. The caller fetches the Atlas, the key file and the report with its own key, for an hour. Before, the notice carried all three, under a signature of the kit's own. **This breaks the earlier form:** the headers are now `webhook-id`, `webhook-timestamp` and `webhook-signature`, and a caller's secret is `whsec_` and 24 to 64 random bytes in base64.
 * The service does not follow a redirect, waits 15 seconds for an answer, and stops on `410`.
 * **A person can add a name** to the issuer's list (`added` in `finish()`, and in a job). It is found on the pages in every scene, whether or not the scene is read again, and its element says `by: writer` (5.1).
+* **A vehicle no longer goes missing from a scene** whose action line says it is moving, when a heading says so too.
+* The first time a script shows a thing, a change shown there leaves both states: whole, then torn.
+* New clothing ends the clothing before it, and no longer a key on a string.
+* The report lists what was renamed, and ages stated in different words. The command line takes `--made person`.
 * `kit/NEW-VERSIONS.md`: a suggestion for how a new version, or a change to a consent, reaches other tools.
 
 ## 0.2.0 (draft), December 2026

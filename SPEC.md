@@ -552,6 +552,19 @@ For a series, scenes belong to episodes, and elements persist across episodes.
 
 ## 5. World
 
+The `world` member holds the story's world, in lists of records that name each other by identifier.
+
+| Member | Required | Holds |
+|---|---|---|
+| `attribute_list` | Yes | The version of the published attribute list the Atlas uses (5.2) |
+| `elements` | Yes | Every element (5.1), each with its facts (5.2) and its variants (5.11) |
+| `scenes` | Yes | Every scene (5.4), each with who and what is in it, in its own `elements` (5.6) |
+| `moments` | Yes | The points in story time (5.5) |
+| `changes` | No | What changes, and where (5.7) |
+| `bindings` | No | Which implementer's asset realizes an element (5.10) |
+
+A fact about the whole world, such as `period` or `country`, is on an element of kind `world-rule` (5.8).
+
 ### 5.1 Elements
 
 An **element** is anything that exists inside the story's world. Its `kind` is one of nine, in the story's own terms (1.3):
@@ -734,7 +747,7 @@ A `stated` fact SHOULD carry `attribute` and `value`. `text` is for a fact a wri
 
 No value is a sentence. For a condition or a use, the script's words stay in the citation's `quote`.
 
-**Uses.** A use is recorded on the thing. A dress is worn by a character. A key is held by a character. A box is in a place, or on or in another thing. Each use has one value at a time. A use says nothing about the thing itself: the same dress, in the same condition, may be worn by one character and then by another. What a character wears and holds is read from the things whose uses name the character (5.6).
+**Uses.** A use is recorded on the thing. A dress is worn by a character. A key is held by a character. A box is in a place, or on or in another thing. Each use has one value at a time. A use says nothing about the thing itself: the same dress, in the same condition, may be worn by one character and then by another. What a character wears and holds is read from the things whose uses name the character (5.6). An animal is a character (5.1), so an animal or a child somebody carries has no `held_by`. This version does not record who carries them.
 
 **Conditions.** The conditions, in order: `dirty`, `wet`, `bloodied`, `bloodstained`, `torn`, `broken`, `burned`, `destroyed`, `empty`, `repaired`, `injured`, `ill`, `unwell`, `intoxicated`, `unconscious`, `comatose`, `dead`. `bloodied` and the seven from `injured` to `dead` are for a character or a group. `bloodstained` is for a thing or a place: blood on a thing is `bloodstained`, fresh or old. An issuer that reads blood on a thing records `bloodstained`, and on a person `bloodied`. `empty` is for a thing that holds something: a glass, a magazine, a room cleared of its furniture.
 
@@ -907,6 +920,7 @@ A **change** records that an element's condition changed, and why. It has the sh
 | `origin` | Yes | Origin | The scene that causes it |
 | `cause` | No | Origin | The `action` or `event` in that scene that causes it, by its identifier, when the Atlas lists one and the pages show that it does |
 | `evidence` | Yes | Evidence | A citation (5.3) |
+| `enters` | No | | `true` when the element comes into the scene already in the new state: it was in an earlier scene in story order, and no line of this scene before the cited one shows it. Only on a change of `condition` (5.11). Never `false`. |
 | `verification` | No | Verification | How it was established: `script`, `writer`, or an envoy |
 | `seal` | No | Seal | A seal reference (8.5) |
 
@@ -980,12 +994,12 @@ A variant holds identifiers and fixed choices. It holds no description and no us
 2. Each later fact or change of condition gives the element the condition that then holds. Records that cite one paragraph give one condition.
 3. A passing condition ends where 5.2 says it ends, and the element is then in the variant of what remains.
 4. The same set of conditions met again is the same variant. An element that is `wet` in two scenes far apart has one `wet` variant, and both scenes are in it.
-5. A change the script reports as the element comes into a scene took place before the scene, and the element enters in the new variant. A change the script shows during a scene leaves the element in two variants there, in order.
+5. A change that carries `enters` (5.7) finds the element already in the new state when the scene first shows it, and the element is in the new variant for the whole scene. Every other change leaves the element in two variants in its scene, in order: the one it had, then the new one. The first time the script shows an element, a change shown there leaves two.
 6. An implied condition that is not confirmed makes no variant (5.2).
 7. A variant the element is never seen in is left out.
-8. Age is a description (5.2) and makes no variant by itself. When the pages state an age for a character that differs from the age they stated before, as a flashback to the character at eight does, the character is in a new variant from that scene, and the variant carries `age`, the stated words. The same stated age met again is the same variant.
+8. Age is a description (5.2) and makes no variant by itself. When the pages state an age for a character that differs from the age they stated before, as a flashback to the character at eight does, the character is in a new variant from that scene, and the variant carries `age`, the stated words. The same stated age met again is the same variant. "From that scene" is in story order (5.5), and up to the next scene in story order that states another age. An issuer that cannot place the scene in story time, or cannot tell whether two ages in different words differ, makes no variant for it and SHOULD tell the writer.
 
-An element with no stated condition and no change of condition has no variants. A variant's number is given once and kept in later versions, so a binding that names a variant (5.10) keeps its tie.
+An element with no stated condition, no change of condition and no second age (rule 8) has no variants. A variant's number is given once and kept in later versions, so a binding that names a variant (5.10) keeps its tie.
 
 A Reader that holds the facts, the changes and the scenes can derive the same variants (12.1).
 
@@ -1304,7 +1318,9 @@ The claim is a claim document (8.2) with `claim: "consent"`. Beside the fields e
 | `agreement` | An agreement the person signed with an advocate (7.6), which the advocate holds. The person agreed in advance, there, and this use falls under it. | `held_by`: the advocate. `attested_at`: when the advocate stated that it holds the agreement. `mode`, `categories`, and `policy`: `{ id, version }` of the standing terms the advocate gave the likeness registry for the person |
 | `agreed` | Terms set for this brief, when the person read it and agreed | `id` of the brief, `version` of the agreed terms (1 at signing, and one more each time the person and the production amend them), `mode`, and `policy`: `{ id, version }` of the person's policy, when it also applied |
 
-The agreed terms themselves are the signed document in `instrument`. A claim never holds a use the person rules out, and never says which term a use fell outside.
+The agreed terms themselves are the signed document in `instrument`. Under `confirm` nothing is signed for the use, so a claim need not carry one. A claim never holds a use the person rules out, and never says which term a use fell outside.
+
+**What the scope says.** `usages` are categories of use from the list the likeness registry publishes. `territory` is `worldwide`, or the places the terms name, in words. `term` is a length of time in the form of ISO 8601, such as `P2Y` for two years. Where the terms name no other start, it runs from the `issued_at` of the first entry. **[review]**
 
 **Scenes.** `hash` is the scene's fingerprint in the Atlas version the entry names. `initialed` is `{ at, hash }`: when the person initialed the scene at signing, and the scene's fingerprint then. It is carried unchanged into every later entry. `changed` is true when the scene changed since the entry before (7.7). A scene's `status` is:
 
@@ -1391,7 +1407,7 @@ A covered scene is `removed` when its identifier is gone and none of its blocks 
 
 **A scene that comes back.** A scene that was omitted and comes back is a changed scene. The check reads the use the production now intends for it, against the consent's terms. Bringing a scene back by generated images may be a different use from the one the person agreed to: a consent to a `performed` portrayal does not cover a scene made with a `digital-replica` (7.0).
 
-**Which scenes changed.** A change to formatting, capitals, punctuation, white space or scene numbers changes no fingerprint (3.4) and is not a change. A scene in scope **changed** when its fingerprint is not a covered scene's fingerprint. It also changed when the Atlas's record of it differs: an element is present that was not, the portrayed character is present in a different way (in person, `heard` or `pictured`), or the portrayed character's look differs (5.6). A look differs when the character's variant differs, when the things worn or held by the character differ, or when one of those things is in a different variant. A likeness registry that reads below the `scenes` level sees the fingerprints only.
+**Which scenes changed.** A change to formatting, capitals, punctuation, white space or scene numbers changes no fingerprint (3.4) and is not a change. A scene in scope **changed** when its fingerprint is not a covered scene's fingerprint. It also changed when the Atlas's record of it differs: an element is present that was not, the portrayed character is present in a different way (in person, `heard` or `pictured`), or the portrayed character's look differs (5.6). A look differs when the character's variant differs, when the things worn or held by the character differ, or when one of those things is in a different variant. Variants are compared by what they hold, their `condition` and `age`, and an element with no variants is the same as one in a variant with no condition. So a first injury in a late scene does not change the scenes before it. A likeness registry that reads below the `scenes` level sees the fingerprints only.
 
 **The check.** When a likeness registry receives a new version of an Atlas that a consent is pinned to, it MUST:
 
@@ -1407,6 +1423,14 @@ The check reads no more than the brief disclosed (`discloses`, 7.4). It reads fo
 | `character` | The facts on record about the character | The production's undertaking |
 | `scenes` | For each changed scene: its heading, who and what is present and how, the character's look, and the changes that take effect there | The production's undertaking, because no action or dialogue is read |
 | `pages` | The pages of the changed scenes. The salt shows they are the Atlas's pages (3.4). | Nothing more |
+
+**What is compared.** The likeness registry compares what each changed scene has the character be, do, wear, hold or undergo, and the state the character is in, with the terms the consent rests on (7.5): the uses the person rules out, the uses the person welcomes, and what the agreed terms say. It also compares the portrayal type, the likeness, the usages, the territory and the term. A use is **outside the terms** when the person ruled it out, when it always needs the person's own answer (7.3) and has none, or when the agreed terms limit the use and this goes past the limit. Any other change is within them: a new line of dialogue, another thing in the hand or a new name for the character is no reason by itself.
+
+The likeness registry holds those terms, and the claim does not. So nobody can repeat the check from the claim and the Atlas alone. A Reader checks which scenes changed and that the entry says so (12.1), and relies on the likeness registry for the rest.
+
+An invented example. A person rules out smoking, and agrees to play Pell in two scenes. In the next version Pell strikes a match and burns a letter in one of them, and lights a cigarette in the other. Both scenes changed. The first is within the terms: nothing the person ruled out takes place. The second is `outside`. The entry says which scene, and never says why.
+
+**A new name.** A character the writer renames keeps its identifier, so a consent follows it (3.6). The name stands in every cue and in most action lines, so every scene with the character changes, and every one waits for the check. An issuer that ties a new name to an old record SHOULD tell the writer, and a likeness registry SHOULD see that a person confirmed it.
 
 **What the check rests on.** Below the `pages` level a likeness registry cannot read the action or the dialogue. There the check rests on the production's undertaking, which the production gave once in the brief the claim names (7.4, 7.5). Nothing is asked of the production when a version changes.
 
@@ -1557,6 +1581,8 @@ This section requires seals on authorship and consent claims. ARCLIVE does not d
 
 That section is in **early access**. The Nexus Seal is in production use in early implementations. Metistry publishes a summary of the seal and the full text of section 7.6 (seal references). The full normative text and the verification keys are available to implementers on request, through Metistry. Until that text is public, an implementer that issues sealed claims needs early access.
 
+**Without early access.** Everything but the seal can be built and tested. A claim made to test a system or to show its shape MAY carry a seal reference whose `standard` is `example/unsigned`. It carries `test: true` (8.2), it proves nothing, and a Reader MUST NOT rely on it.
+
 ### 8.5 Seals
 
 A **seal reference** is `{ standard, id, at }`, with the optional fields defined in [Metistry specification section 7.6](https://github.com/Metistry-Dev/metistry/blob/main/spec/07-proof-of-change.md#seal-reference). For a Nexus Seal, `standard` is `metistry/nexus-seal` and `id` is the seal's digest, written as `sha256:` followed by the digest. A seal reference never carries the evidence it seals.
@@ -1642,7 +1668,7 @@ A JSON Schema cannot check everything this specification requires.
 
 A Reader given an Atlas MUST check that:
 
-1. every identifier a record points at exists in the Atlas: scene places, moments, episodes, changes and bindings; every identifier in a fact's or a change's value, a place's `within`, a scene's `when.of`, and an entry's `variants`, `worn_by`, `held_by` and `location`,
+1. every identifier a record points at exists in the Atlas: scene places, moments, episodes, changes and bindings; every identifier in a fact's or a change's value, a place's `within`, an element's `merged_into` and `split_from`, a scene's `when.of`, and an entry's `variants`, `worn_by`, `held_by` and `location`,
 2. identifiers are unique within the Atlas, including fact identifiers,
 3. `told_order` runs from 1 with no gaps or repeats,
 4. a scene's `heading.place` is a place element,
@@ -1650,18 +1676,19 @@ A Reader given an Atlas MUST check that:
 6. every `condition` is on the list of the version the Atlas names, or in an implementer's namespace,
 7. each variant a scene lists for an element is a variant of that element, and the scene is in that variant's `scenes`,
 8. each `from` names a fact or a change in the Atlas,
-9. no two variants of one element have the same `condition`,
+9. no two variants of one element have the same `condition` and the same `age`,
 10. a fact graded `implied` carries `confirmed` and names in `by` who read it, and the same holds for a `when` graded `implied`,
 11. no variant's `from` names an implied fact that is not confirmed,
 12. where `citations` is `by-block`, every citation carries `words` and no `quote`, and `from` is not after `to`,
-13. every extension block carries `written_against`,
+13. every extension block carries `written_against`, on a record and in `detached`,
 14. every identifier in `member_of`, in a name's `used_by` and `scenes`, in a heading's `places` and in an assumption's `elements` names a record in the Atlas, no element is a member of itself, and what `member_of` names is a `group` or carries `is_kind`,
 15. a heading's `places`, where it is there, ends with `heading.place`,
-16. an entry whose `presence` is `mentioned` carries nothing else that says how the element is there,
+16. `mentioned` stands alone in `presence`, and its entry carries nothing else that says how the element is there,
 17. `count` is on a `group` only, and `real_person` only on an element whose `by` is `writer`,
 18. nothing in the Atlas goes past its `work.depth`: an Atlas at `pages` or `inventory` holds no facts, changes, uses or variants,
 19. `essential` and `essential_by` stand together, and every `action`, `sound` and `event` is essential, unless a person went through the list (`work.made.elements` is `person` or `mix`),
-20. a change's `cause` names an `action` or an `event` that is in the change's `origin` scene.
+20. a change's `cause` names an `action` or an `event` that is in the change's `origin` scene,
+21. `enters` is on a change of `condition` only, and the first variant the change's `origin` scene lists for the element does not have the change's `prior` as its condition.
 
 A Reader given an Atlas, its pages and its salt MUST also check that each citation's block has the fingerprint at its `line` in the scene's `blocks`, and, where `citations` is `by-block`, that the block has at least as many words as `words.to`.
 
@@ -1700,7 +1727,7 @@ A Reader given two Atlas versions and the claim entries pinned to each SHOULD ch
 
 A Reader given a structure record MUST check that the Atlas version it names is the one the Reader holds, that every scene its marks cite is in that version, that each term is in its declared profile where the profile publishes a term list, and that at most one strand is the baseline.
 
-`tools/check.py` makes the checks on one Atlas, `tools/parent_checks.py` those on an Atlas and its parent, and `tools/covered_scenes.py` those of 7.7. `python tools/test_all.py` runs every test in this repository.
+`tools/check.py` makes the checks on one Atlas, `tools/parent_checks.py` those on an Atlas and its parent, and `tools/claim_checks.py` those on a claim and its Atlas and on two entries. `tools/covered_scenes.py` says which scenes of a later version a consent covers, and which of them changed (7.7). None of them checks a document against its schema: `tools/README.md` shows how. `python tools/test_all.py` runs every test in this repository.
 
 ### 12.2 Continuity checks
 

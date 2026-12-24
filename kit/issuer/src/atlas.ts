@@ -127,6 +127,8 @@ export interface AtlasScene {
     word_count?: { action: number; dialogue: number; unit?: UnitKind };
     block_revisions?: Array<string | null>;
 }
+/** What a heading adds to a vehicle's name to say what it is doing, as wordsOf() writes it. */
+const IN_MOTION = /(?<=\S)(?: (?:moving|driving|traveling|travelling|parked|stationary))+$/;
 export interface AtlasChange {
     id: string;
     element: string;
@@ -139,6 +141,8 @@ export interface AtlasChange {
     cause?: string;
     evidence: Citation;
     verification: 'script';
+    /** the element comes into the scene already in the new state: no earlier line of the scene shows it (5.7, 5.11) */
+    enters?: true;
     /** kept from the version before in a scene that was read again; see AtlasFact.carried */
     carried?: true;
 }
@@ -1008,7 +1012,9 @@ export function exportAtlas(input: ExportInput): ExportResult {
                 there(k, el.id, p.firstCue[n], 'presentByCue');
         });
     }
-    const nameList = [...byName, ...placeNames].map(([key, el]) => ({ el, w: key.split(' ') })).sort((a, b) => b.w.length - a.w.length);
+    // a heading says a place is moving (GRAIN TRUCK - MOVING). In an action line "the grain truck, moving" is the truck, so
+    // the word is no part of the place's name there, and a thing of the same name comes first
+    const nameList = [...byName, ...[...placeNames].map(([key, el]) => [key.replace(IN_MOTION, ''), el] as const)].map(([key, el]) => ({ el, w: key.split(' ') })).sort((a, b) => b.w.length - a.w.length);
     blocks.forEach((b, i) => {
         const k = sceneOfBlock[i];
         if (k < 0 || b.kind !== 'action' || !isBlock[i])
@@ -1455,9 +1461,10 @@ export function exportAtlas(input: ExportInput): ExportResult {
             w[attr] = value;
             if (attr === 'worn_by') {
                 w.wornScene = k;
-                if (other) {
+                // new clothing ends the clothing worn before it (5.6). A key on a string is a thing, and stays on
+                if (other && el.kind === 'clothing') {
                     for (const [id, x] of work) {
-                        if (x !== w && x.worn_by === other.id && x.wornScene !== k) {
+                        if (x !== w && x.el.kind === 'clothing' && x.worn_by === other.id && x.wornScene !== k) {
                             x.worn_by = undefined;
                             replaced[k].add(id);
                         }
@@ -1496,6 +1503,7 @@ export function exportAtlas(input: ExportInput): ExportResult {
         }
     }
     const variantsIn = starts.map(() => new Map<string, string[]>());
+    const enters = new Set<string>();
     const keyOf = (set: readonly string[]): string => set.join('+');
     for (const el of elements) {
         if (!hasCondition.has(el.id))
@@ -1525,17 +1533,23 @@ export function exportAtlas(input: ExportInput): ExportResult {
             const first = cameIn.get(`${k}|${el.id}`) ?? firstAt.get(`${k}|${el.id}`) ?? -1;
             let madeAt = -1;
             let factMade = false;
+            let entered = false;
             for (const e of conditionsIn[k].get(el.id) ?? []) {
                 everySet.push({ set: e.set, from: e.record, k });
                 const step = { set: e.set, from: e.record };
                 if (madeAt >= 0 && (e.at === madeAt || (e.isFact && factMade)))
                     steps[steps.length - 1] = step;
-                else if (steps.length === 1 && e.at <= first && steps[0].set.every((c) => e.set.includes(c)))
+                else if (steps.length === 1 && e.at <= first && steps[0].set.every((c) => e.set.includes(c)) && (e.isFact || inScenes.length || cameIn.has(`${k}|${el.id}`))) {
+                    // the first time the script shows an element, a change is one it shows happening: both states are seen (5.11, rule 5)
                     steps[0] = step;
+                    entered = true;
+                }
                 else
                     steps.push(step);
                 madeAt = e.at;
                 factMade = e.isFact;
+                if (entered && steps.length === 1 && !e.isFact && isIn(k, el.id))
+                    enters.add(e.record);
             }
             if (!isIn(k, el.id))
                 continue;
@@ -1617,9 +1631,12 @@ export function exportAtlas(input: ExportInput): ExportResult {
         for (const f of e.facts)
             if (keptAgain.has(f.id))
                 f.carried = true;
-    for (const c of changes)
+    for (const c of changes) {
         if (keptAgain.has(c.id))
             c.carried = true;
+        if (enters.has(c.id))
+            c.enters = true;
+    }
     retire();
     const place0 = new Map((parent?.world.elements ?? []).map((e, i) => [e.id, i] as const));
     const asMade = new Map(elements.map((e, i) => [e.id, i] as const));

@@ -6,14 +6,14 @@
   "by": "studio.example",
   "created_at": "2026-12-19T17:00:00Z",
   "about": {
-    "atlas": "urn:uuid:5f0c7a52-1d3e-4b8a-9c61-2a7e4d90b113",
-    "atlas_version": "3"
+    "atlas": "urn:uuid:33a36be0-d9a1-4dd5-a397-44c8b6838f59",
+    "atlas_version": "1"
   },
-  "character": "el:mara",
+  "character": "el:923b1501",
   "portrayal_type": "digital-replica",
   "scenes": [
-    "scene:ep1-s01",
-    "scene:ep1-s03"
+    "scene:deb35a69",
+    "scene:6fc2a4e8"
   ],
   "usages": [
     "streaming",
@@ -22,8 +22,8 @@
   "territory": "worldwide",
   "term": "P2Y",
   "pages": {
-    "hash": "sha256:a1806e1608a3d68355797c4c58fe90cb0d292062610c76077c6cbc4695ff39b2",
-    "meta_key": "https://studio.example/briefs/ns-mara-01/pages"
+    "hash": "sha256:c13b7bf1a4749de3bdf832000ac31e58221aacb793db9f1f6add4a5eb3ab22db",
+    "meta_key": "https://studio.example/briefs/ns-mara-02/pages"
   },
   "registry": "likeness.example",
   "person": "person:7c1d",

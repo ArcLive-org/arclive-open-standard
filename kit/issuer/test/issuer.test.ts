@@ -571,3 +571,40 @@ test('a name the writer adds is found in every scene, is the writer\'s, and stay
   const one = finish({ script, issuer, added: [added[0]] }, [reading]);
   assert.equal(one.atlas.world.elements.find((e) => e.names[0] === 'stretcher')?.by, 'writer');
 });
+
+// Faults a first-time implementer found on an invented script.
+const issueOf = (text: string, answer: string, more: Partial<IssueInput> = {}) =>
+  finish({ script: { title: 'Yard', kind: 'short', language: 'en', blocks: parseFountain(text).blocks }, issuer, ...more }, [answer]);
+const inScene = (a: typeof first.atlas, told: number) => a.world.scenes[told - 1].elements.map((x) => nameOf(a, x.element));
+
+test('a heading that says a truck is moving does not hide the truck in an action line', () => {
+  const made = issueOf('EXT. ROAD - DAY\n\nThe grain truck, moving.\n\nINT. GRAIN TRUCK - MOVING - DAY\n\nPell drives.\n', 'E place p1 "ROAD" heads=h1\nE place p2 "GRAIN TRUCK" heads=h2 in=v1\nE vehicle v1 "grain truck"\nE character pell "Pell"');
+  assert.deepEqual(made.report.guard, []);
+  assert.deepEqual(inScene(made.atlas, 1), ['ROAD', 'grain truck']);
+});
+
+test('a change shown the first time an element is seen leaves both states, and one at the first line of a later scene says enters (5.11)', () => {
+  const made = issueOf('INT. SHED - DAY\n\nPell holds an envelope to the flame. It chars.\n\nThe ledger lies open.\n\nINT. KITCHEN - DAY\n\nPell cuts a page out of the ledger.\n', [
+    'E place p1 "SHED" heads=h1', 'E place p2 "KITCHEN" heads=h2', 'E character pell "Pell"', 'E thing env "envelope"', 'E thing led "ledger"',
+    'C env condition to=burned at=2 q="Pell holds an envelope to the flame. It chars."', 'C led condition to=torn at=5 q="Pell cuts a page out of the ledger."'].join('\n'));
+  assert.deepEqual(made.report.guard, []);
+  const states = (told: number, name: string) => entry(made.atlas, told, name)?.variants?.map((v) => made.atlas.world.elements.flatMap((e) => e.variants ?? []).find((x) => x.id === v)?.condition);
+  assert.deepEqual(states(1, 'envelope'), [[], ['burned']]);
+  assert.deepEqual(states(1, 'ledger'), [[]]);
+  assert.deepEqual(states(2, 'ledger'), [['torn']]);
+  assert.deepEqual(made.atlas.world.changes.map((c) => [nameOf(made.atlas, c.element), c.enters]), [['envelope', undefined], ['ledger', true]]);
+});
+
+test('new clothing ends the clothing before it, and never a key worn on a string (5.6)', () => {
+  const made = issueOf('INT. SHED - DAY\n\nOdette, in gloves, a key on her neck.\n\nINT. HALL - DAY\n\nOdette puts on a coat.\n', [
+    'E place p1 "SHED" heads=h1', 'E place p2 "HALL" heads=h2', 'E character od "Odette"', 'E clothing gl "gloves"', 'E clothing co "coat"', 'E thing key "key"',
+    'F gl worn_by is=od at=2 q="Odette, in gloves, a key on her neck."', 'F key worn_by is=od at=2 q="Odette, in gloves, a key on her neck."', 'C co worn_by to=od at=4 q="Odette puts on a coat."'].join('\n'));
+  assert.deepEqual(inScene(made.atlas, 2).sort(), ['HALL', 'Odette', 'coat', 'key']);
+});
+
+test('the report names what was renamed, and ages stated in different words', () => {
+  const one = issueOf('INT. SHED - DAY\n\nPELL, forty, waits.\n\nPELL\nWell?\n', 'E place p1 "SHED" heads=h1\nF c1 age val="forty" at=2 q="PELL, forty, waits."');
+  assert.deepEqual([one.report.unsure.renamed, one.report.unsure.ages], [[], []]);
+  const two = issueOf('INT. SHED - DAY\n\nTOBIAS, eight, waits.\n\nTOBIAS\nWell?\n', 'E character c1 was=k1\nF c1 age val="eight" at=2 q="TOBIAS, eight, waits."', { parent: one.atlas, key: one.key });
+  assert.deepEqual(two.report.unsure.renamed.map((x) => [x.was, x.now]), [['PELL', 'TOBIAS']]);
+});

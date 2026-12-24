@@ -1546,6 +1546,10 @@
         "seal": {
           "type": "object"
         },
+        "enters": {
+          "const": true,
+          "description": "The element comes into the scene already in the new state: no earlier line of the scene shows it (5.7, 5.11). On a change of condition only."
+        },
         "carried": {
           "const": true
         }

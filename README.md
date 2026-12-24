@@ -42,7 +42,7 @@ ARCLIVE is not endorsed by MovieLabs, the C2PA, the Creator Assertions Working G
 | [`extensions/NAMESPACES.md`](extensions/NAMESPACES.md) | The extension namespaces in use |
 | [`schema/`](schema/) | JSON Schemas (2020-12): one for an Atlas, one for a claim and a brief |
 | [`profiles/`](profiles/) | Structure profiles, each with a machine-readable term list |
-| [`examples/`](examples/) | Worked examples from Night Shift, an invented script: an Atlas, briefs and consents |
+| [`examples/`](examples/) | Worked examples from Night Shift, an invented script: three versions of an Atlas, and briefs and consents about them |
 | [`tools/`](tools/) | The OMC converter, the Reader checks, the fingerprint recipe, and the test runner |
 | [`vectors/`](vectors/) | Test vectors for the fingerprints |
 
@@ -55,8 +55,12 @@ pip install -r tools/requirements.txt
 python tools/test_all.py                                  # every test in this repository
 python tools/check.py ATLAS.json                          # the Reader checks on one Atlas
 python tools/parent_checks.py ATLAS.json PARENT.json      # the checks on an Atlas and the one it started from
+python tools/claim_checks.py CLAIM.json ATLAS.json        # the checks on a claim and the Atlas it is about
+python tools/fits.py FILE.json                            # an Atlas, a brief or a claim against its schema
 python tools/atlas_omc.py to-omc ATLAS.json > OMC.json    # an Atlas in OMC form
 ```
+
+[`tools/README.md`](tools/README.md) lists every tool.
 
 `test_all.py` downloads the OMC-JSON v2.8 schema from the MovieLabs repository unless you pass a local copy with `--omc`. The kit's tests need Node.js 22.18 or later. `--no-kit` leaves them out.
 

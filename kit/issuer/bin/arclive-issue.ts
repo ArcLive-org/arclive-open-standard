@@ -39,7 +39,7 @@ const HELP = `arclive-issue prepare|finish|run|count|sort <script> [options]
   version only. Its elements are recorded by the envoy .../sorted-count.
 
   --title TEXT          the script's title (default: the file's title page, or the file's name when that has none)
-  --kind KIND           feature, short, series, micro-series, episode or other (default: feature)
+  --kind KIND           feature, short, series, micro-series, episode or other (default: feature, whatever the script's length)
   --language TAG        BCP 47 language tag (default: en)
   --draft N             the draft number
   --no-quotes           finish and run: an Atlas without quotes (5.3): each citation carries the span of its words
@@ -50,6 +50,8 @@ const HELP = `arclive-issue prepare|finish|run|count|sort <script> [options]
   --parent FILE         the Atlas this one starts from
   --key FILE            the writer's key file that came with the parent
   --people FILE         optional: the writer's list of characters, [{ "name": "...", "cues": ["..."] }]
+  --made model|person|rules
+                        finish and run: what made the reading (3.5). Default model. Say person when a person wrote it.
   --answer FILE         finish: the reading's answer; give it twice to join two readings. With one, every
                         condition is listed in the report for the writer to confirm.
   --join union|agreed   two readings: keep what either found (union) or what both found (agreed). Default union.
@@ -83,6 +85,7 @@ const { values, positionals } = parseArgs({
     parent: { type: 'string' },
     key: { type: 'string' },
     people: { type: 'string' },
+    made: { type: 'string', default: 'model' },
     answer: { type: 'string', multiple: true },
     join: { type: 'string', default: 'union' },
     'read-with': { type: 'string' },
@@ -102,6 +105,7 @@ if (values.help || !step || !file) {
 const KINDS = ['feature', 'short', 'series', 'micro-series', 'episode', 'other'] as const;
 if (!(KINDS as readonly string[]).includes(values.kind)) fail(`--kind must be one of ${KINDS.join(', ')}`);
 if (!['union', 'agreed'].includes(values.join)) fail('--join must be union or agreed');
+if (!['model', 'person', 'rules'].includes(values.made)) fail('--made must be model, person or rules');
 const issuerId = values['issuer-id'] ?? fail('--issuer-id is required');
 if (!/^(https:\/\/|urn:uuid:)/.test(issuerId)) fail('--issuer-id must be an https address or a urn:uuid: identifier');
 
@@ -157,6 +161,7 @@ const script: Script = {
 };
 const input: IssueInput = {
   script,
+  made: { depth: 'states', elements: values.made as 'model' | 'person' | 'rules' },
   ...(values['no-quotes'] ? { quotes: false } : {}),
   issuer: { id: issuerId, ...(values['issuer-name'] ? { name: values['issuer-name'] } : {}), ...(values['without-writer'] ? { with_writer: false as const } : {}), envoy: values.envoy ?? `envoy:${issuerId.replace(/^https:\/\//, '').replace(/^urn:uuid:/, '').replace(/\/+$/, '')}/${step === 'count' ? 'count-and-rules' : step === 'sort' ? 'sorted-count' : 'reading'}` },
   parent: values.parent ? JSON.parse(readFileSync(values.parent, 'utf8')) : null,
@@ -199,7 +204,9 @@ function write(made: Issued): void {
   process.stdout.write(
     `${name}: Atlas ${made.atlas.id} version ${made.atlas.version}\n` +
       `  scenes ${r.read.scenes} (read ${r.read.scenesRead}, carried ${r.read.scenesCarried}); elements ${Object.entries(r.counts.elements).map(([k, n]) => `${k} ${n}`).join(', ')}\n` +
-      `  to confirm: ${r.unsure.unconfirmed.length} readings, ${r.unsure.conditions.length} conditions, ${r.unsure.variants.length} variants, ${r.unsure.carried?.length ?? 0} records kept from the version before; conditions with no word: ${r.unsure.unlisted.length}; lines left out: ${r.unsure.leftOut.length}${r.unsure.possiblyMissed ? `; possibly missed: ${r.unsure.possiblyMissed.length}` : ''}\n` +
+      `  to confirm: ${r.unsure.unconfirmed.length} readings, ${r.unsure.conditions.length} conditions, ${r.unsure.variants.length} variants, ${r.unsure.carried?.length ?? 0} records kept from the version before; conditions with no word: ${r.unsure.unlisted.length}; renamed: ${r.unsure.renamed.length}; lines left out: ${r.unsure.leftOut.length}${r.unsure.possiblyMissed ? `; possibly missed: ${r.unsure.possiblyMissed.length}` : ''}\n` +
+      (r.unsure.renamed.length ? `  the reading says these are the same: ${r.unsure.renamed.map((x) => `${x.was} is now ${x.now}`).join('; ')}. A consent follows the record, so check each one\n` : '') +
+      `  what is to look at is in ${name}.report.json, under "unsure"\n` +
       `  the key file holds the salt. Keep it private, and give it with the Atlas and the script to the next issuer.\n`,
   );
 }

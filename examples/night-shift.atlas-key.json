@@ -1,0 +1,27 @@
+{
+ "document": "atlas-key",
+ "arclive": "0.2.0",
+ "atlas": "urn:uuid:33a36be0-d9a1-4dd5-a397-44c8b6838f59",
+ "atlas_version": "1",
+ "atlas_fingerprint": "sha256:4bc7fd9dd5f41a77e64ac1e30cb01cc6d760386fa69acce13a7123d3da4af762",
+ "salt": "d059e84904cff9be86bd3c7049afa61f576eeebe5a0328827516094e4ac02450",
+ "issuer": "https://issuer.example/arclive",
+ "table": {
+  "scenes": {
+   "heading:int ambulance bay night#1": "scene:deb35a69",
+   "heading:ext ambulance bay continuous#1": "scene:d966cd97",
+   "heading:int ambulance 12 continuous#1": "scene:6fc2a4e8",
+   "heading:int locker room later#1": "scene:6fbcb881"
+  },
+  "variants": {
+   "el:c359e691": {
+    "injured": 1
+   },
+   "el:9a12e62c": {
+    "": 1,
+    "bloodstained": 2
+   }
+  }
+ },
+ "note": "Keep this file private. Give it to your next writing tool together with your Atlas and your script. Anyone who has it and your Atlas can check a guess at a line of your script."
+}
