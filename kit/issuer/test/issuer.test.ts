@@ -608,3 +608,25 @@ test('the report names what was renamed, and ages stated in different words', ()
   const two = issueOf('INT. SHED - DAY\n\nTOBIAS, eight, waits.\n\nTOBIAS\nWell?\n', 'E character c1 was=k1\nF c1 age val="eight" at=2 q="TOBIAS, eight, waits."', { parent: one.atlas, key: one.key });
   assert.deepEqual(two.report.unsure.renamed.map((x) => [x.was, x.now]), [['PELL', 'TOBIAS']]);
 });
+
+test('a draft can have any label of one line', () => {
+  const made = (draft: number | string | null) => finish({ script: { title: 'Night Shift', kind: 'short', language: 'en', draft, blocks }, issuer }, [reading]);
+  assert.equal(made('Blue revision').atlas.work.script.draft, 'Blue revision');
+  assert.equal(made(2).atlas.work.script.draft, '2');
+  assert.equal(made(null).atlas.work.script.draft, undefined);
+});
+
+test('the example briefs carry the fingerprint of their pages (3.4)', async () => {
+  const { pagesHash } = await import('../src/hash.ts');
+  const example = (name: string) => JSON.parse(readFileSync(new URL(`../../../examples/${name}`, import.meta.url), 'utf8'));
+  const scenes: Array<Array<{ kind: string; text: string }>> = [];
+  for (const b of blocks) {
+    if (b.kind === 'scene') scenes.push([]);
+    scenes[scenes.length - 1]?.push({ kind: blockKindOf(b), text: b.text });
+  }
+  const ids: string[] = example('night-shift.atlas.json').world.scenes.map((s: { id: string }) => s.id);
+  for (const name of ['night-shift.brief.json', 'night-shift.brief.open-call.json']) {
+    const brief = example(name);
+    assert.equal(brief.pages.hash, pagesHash(brief.scenes.map((scene: string) => ({ scene, blocks: scenes[ids.indexOf(scene)] }))), name);
+  }
+});

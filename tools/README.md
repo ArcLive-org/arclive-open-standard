@@ -21,4 +21,4 @@ python tools/claim_checks.py examples/night-shift.consent.json examples/night-sh
 python tools/covered_scenes.py examples/night-shift.consent.json examples/night-shift.atlas.json examples/night-shift.2.atlas.json
 ```
 
-**What no tool here does.** None verifies a seal. None says whether a use is within a person's terms: a likeness registry makes that check, and holds the terms (7.7). And none can tell that an Atlas is right. An Atlas with no errors may still have missed something on the pages, so read it beside the script.
+**What no tool here does.** None verifies a seal. None works out an element's variants again from its facts and changes, which 12.1 says a Reader SHOULD do. None says whether a use is within a person's terms: a likeness registry makes that check, and holds the terms (7.7). And none can tell that an Atlas is right. An Atlas with no errors may still have missed something on the pages, so read it beside the script.

@@ -124,7 +124,7 @@ An Atlas that passes every check can still be wrong. The checks find a string th
 * `carried`: what was kept from the parent and not found again.
 * `leftOut`: lines of the reading that were not used, each with why.
 
-What this issuer does not do: it cannot tell a change the pages show from one that took place before the scene, when the first line to show the element is the line of the change. It marks that change `enters: true` (5.7), which is what the pages say. It does not record who carries an animal or a child (5.2).
+What this issuer does not do: it cannot tell a change the pages show from one that took place before the scene, when the first line to show the element is the line of the change. It marks that change `enters: true` (5.7), which is what the pages say. It does not record who carries an animal or a child (5.2). It does not write a group's `count` (5.1): add it by hand when the pages give a number.
 
 ## Options
 

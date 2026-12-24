@@ -145,6 +145,25 @@ def atlas_tests(omc):
     report(not check(changed(lambda d: d.update(structures=[record("commitment")])), [profile]), "a structure record with a term of its profile passes")
     report(bool(check(changed(lambda d: d.update(structures=[record("rising-action")])), [profile])), "a term that is not in its profile is caught")
 
+    carried = changed(lambda d: d.update(version="2", parent={"id": atlas["id"], "version": "1", "fingerprint": fingerprint(atlas), "salt": "kept"}, structures=[record("commitment")]))
+    report(not check(carried, [profile]), "a structure record carried from an earlier version passes", check(carried, [profile]))
+    ahead = copy.deepcopy(carried)
+    ahead["structures"][0]["atlas"]["version"] = "3"
+    report(bool(check(ahead, [profile])), "a structure record about a later version is caught")
+
+    def printed(d):
+        d["world"]["scenes"][0]["blocks"].reverse()
+    catches(22, "a scene whose fingerprint is not that of its blocks", printed)
+    catches(6, "a condition in a namespace with no word after it", lambda d: d["world"]["changes"][0].update(result=["x-workshop"]))
+    own = {"x-workshop": {"written_against": {"id": atlas["id"], "version": "1"}, "note": "invented"}}
+    places = {"a variant": lambda d: next(e for e in d["world"]["elements"] if e.get("variants"))["variants"][0],
+              "a fact": lambda d: next(e for e in d["world"]["elements"] if e.get("facts"))["facts"][0], "a change": lambda d: d["world"]["changes"][0]}
+    for where, pick in places.items():
+        labeled = changed(lambda d: pick(d).update(extensions=copy.deepcopy(own)))
+        report(not valid(labeled) and not check(labeled) and fingerprint(labeled) == fingerprint(atlas), f"{where} can carry an extension, and the Atlas keeps its fingerprint", valid(labeled) + check(labeled))
+        bare = changed(lambda d: pick(d).update(extensions={"x-workshop": {"note": "invented"}}))
+        report(bool(valid(bare)), f"the schema refuses an extension on {where} with no written_against")
+
     # an Atlas and its parent
     child = changed(lambda d: d.update(version="2", parent={"id": atlas["id"], "version": "1", "fingerprint": fingerprint(atlas), "salt": "kept"}))
     report(check_parent(child, atlas) == ([], []), "a later Atlas that keeps every record passes the parent checks", check_parent(child, atlas)[0])

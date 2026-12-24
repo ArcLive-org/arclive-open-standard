@@ -24,7 +24,8 @@
       "pattern": "^(urn:uuid:[0-9a-f-]{36}|https://.+)$"
     },
     "version": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
     },
     "issuer": {
       "type": "object",
@@ -60,7 +61,8 @@
           "$ref": "#/$defs/Id"
         },
         "version": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
         },
         "fingerprint": {
           "type": "string",
@@ -1407,6 +1409,9 @@
         },
         "text": {
           "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
         }
       },
       "allOf": [
@@ -1552,6 +1557,9 @@
         },
         "carried": {
           "const": true
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
         }
       }
     },
@@ -1594,6 +1602,9 @@
         },
         "age": {
           "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
         }
       }
     },

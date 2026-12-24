@@ -12,7 +12,12 @@ public.
 """
 
 import json
+import os
+import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fingerprint import scene as scene_print  # noqa: E402
 
 KINDS = {"character", "group", "place", "thing", "clothing", "action", "sound", "event", "world-rule"}
 # Two words that are not in the specification, from Atlases made before it was public. Read with --old-words.
@@ -22,6 +27,8 @@ CONDITIONS = ["dirty", "wet", "bloodied", "bloodstained", "torn", "broken", "bur
               "injured", "ill", "unwell", "intoxicated", "unconscious", "comatose", "dead"]
 USES = ("worn_by", "held_by", "location")
 OPEN_VALUES = {"none", "unstated"}
+# A condition in an implementer's namespace (5.2).
+OWN_CONDITION = re.compile(r"x-[a-z0-9][a-z0-9-]*:\S+")
 
 
 def kind_now(kind):
@@ -114,6 +121,10 @@ def check(atlas, profiles=(), old_words=False):
     # 3
     if sorted(s["told_order"] for s in world["scenes"]) != list(range(1, len(world["scenes"]) + 1)):
         say(3, "told_order does not run from 1 with no gaps or repeats")
+    # 22
+    for s in scenes.values():
+        if s.get("hash") and s.get("blocks") and s["hash"] != scene_print(s["blocks"]):
+            say(22, f"the fingerprint of {s['id']} is not the fingerprint of its blocks")
     # 4, 15
     for s in scenes.values():
         h = s.get("heading") or {}
@@ -233,7 +244,7 @@ def check(atlas, profiles=(), old_words=False):
 
 def conditions(value, where, say):
     for c in value or []:
-        if c not in CONDITIONS and not c.startswith("x-"):
+        if c not in CONDITIONS and not OWN_CONDITION.fullmatch(c):
             say(6, f"{where} has the condition {c}, which is not on the published list")
 
 
@@ -256,7 +267,11 @@ def structure(record, atlas, scenes, terms):
     out = []
     about = record["atlas"]
     if about["id"] != atlas["id"] or about["version"] != atlas["version"]:
-        out.append(f"structure: {record['id']} marks another Atlas version")
+        # an issuer carries a record unchanged, so it may name an earlier version, or an Atlas this one was made from
+        earlier = about["id"] == atlas["id"] and about["version"].isdigit() and int(about["version"]) < int(atlas["version"])
+        if not atlas.get("parent") or not (earlier or about["id"] != atlas["id"]):
+            out.append(f"structure: {record['id']} marks another Atlas version")
+        return out
     for m in record["marks"]:
         for key in ("at", "from", "to"):
             if key in m and m[key]["scene"] not in scenes:

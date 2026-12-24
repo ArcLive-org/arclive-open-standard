@@ -193,7 +193,7 @@ An Atlas has these top-level members:
 | `document` | Yes | `atlas` |
 | `arclive` | Yes | The version of this specification, `"0.2.0"` |
 | `id` | Yes | The Atlas's identifier (3.2) |
-| `version` | Yes | The version of the Atlas this document is |
+| `version` | Yes | The version of the Atlas this document is: a whole number, written as text. Versions are compared as numbers, so `10` is later than `9`. |
 | `work` | Yes | The creative work (section 4) |
 | `world` | Yes | The story's world (section 5) |
 | `issuer` | Yes | Who issued this Atlas (3.5) |
@@ -773,7 +773,7 @@ A condition is **passing** or **lasting**.
 
 An implied condition that is not confirmed is a reading. It MUST be shown as a reading, it makes no variant (5.11) and it is no part of a character's look (5.6). Once the writer confirms it, it counts as a stated condition from the cited line on.
 
-An implementer MAY add attributes and conditions under its namespace.
+An implementer MAY add attributes and conditions under its namespace. Each is written `x-<name>:<word>`, such as `x-workshop:rusted`.
 
 Rules:
 
@@ -983,7 +983,7 @@ A **variant** is an element in one condition. The element stays one record, and 
 | `id` | Yes | `variant:`, the element's identifier without its prefix, a point, and the variant's number |
 | `condition` | Yes | The conditions that hold, in the published order. Empty for the element with no condition stated. |
 | `from` | For every variant a record produces | The fact or change after which it first holds |
-| `since` | With `from` | The scene that record cites |
+| `since` | With `from` | The scene in which the variant first holds. It is a later scene than the one the record cites when the element is not seen again until then. |
 | `scenes` | Yes | The scenes the element is in while the variant holds, in told order |
 
 A variant holds identifiers and fixed choices. It holds no description and no use, except the stated `age` of rule 8 below.
@@ -991,7 +991,7 @@ A variant holds identifiers and fixed choices. It holds no description and no us
 **Variants are derived.** An issuer does not write variants by hand. It derives them from the element's stated and confirmed conditions and its changes of condition, in story order:
 
 1. An element is in its first variant when the script first shows it. A condition the script states as it first shows the element is that variant's condition.
-2. Each later fact or change of condition gives the element the condition that then holds. Records that cite one paragraph give one condition.
+2. Each later fact or change of condition gives the element the condition that then holds. Records that cite one paragraph give one condition. A condition first stated in a later scene makes a second variant, because none was stated until then. The scene that states it lists the second variant alone when it states the condition as the element first appears there, and both variants when it states it afterward.
 3. A passing condition ends where 5.2 says it ends, and the element is then in the variant of what remains.
 4. The same set of conditions met again is the same variant. An element that is `wet` in two scenes far apart has one `wet` variant, and both scenes are in it.
 5. A change that carries `enters` (5.7) finds the element already in the new state when the scene first shows it, and the element is in the new variant for the whole scene. Every other change leaves the element in two variants in its scene, in order: the one it had, then the new one. The first time the script shows an element, a change shown there leaves two.
@@ -1304,7 +1304,7 @@ The claim is a claim document (8.2) with `claim: "consent"`. Beside the fields e
 | `scope.name_credit` | No | Whether the production may credit the person by name |
 | `consent_method` | Yes | How the person agreed: `confirm`, `sign` or `sign-countersign` (7.6) |
 | `instrument` | When the person signed one | `{ hash, meta_key }`: the signed document's fingerprint and location |
-| `attesting` | Yes | The attesting parties: the person, and counsel, a union or an advocate where one takes part |
+| `attesting` | Yes | The attesting parties: the person, and counsel, a union or an advocate where one takes part. Each is `{ role, ref, signed_at }`: `role` is `person`, `counsel`, `union` or `advocate`, `ref` is the reference for that party, and `signed_at` is there when the party signed. |
 | `representation` | Yes | 7.6 |
 | `compensation` | No | A reference only. Terms are private. |
 | `shown` | Yes | `{ level, pages_attached, description }`: what the person was shown (7.4.1) |
@@ -1322,7 +1322,7 @@ The agreed terms themselves are the signed document in `instrument`. Under `conf
 
 **What the scope says.** `usages` are categories of use from the list the likeness registry publishes. `territory` is `worldwide`, or the places the terms name, in words. `term` is a length of time in the form of ISO 8601, such as `P2Y` for two years. Where the terms name no other start, it runs from the `issued_at` of the first entry. **[review]**
 
-**Scenes.** `hash` is the scene's fingerprint in the Atlas version the entry names. `initialed` is `{ at, hash }`: when the person initialed the scene at signing, and the scene's fingerprint then. It is carried unchanged into every later entry. `changed` is true when the scene changed since the entry before (7.7). A scene's `status` is:
+**Scenes.** `hash` is the scene's fingerprint in the Atlas version the entry names. For a `removed` scene it is the last fingerprint the scene had. `initialed` is `{ at, hash }`: when the person initialed the scene at signing, and the scene's fingerprint then. It is carried unchanged into every later entry. `changed` is true when the scene changed since the entry before (7.7). A scene's `status` is:
 
 | `status` | Meaning |
 |---|---|
@@ -1581,7 +1581,7 @@ This section requires seals on authorship and consent claims. ARCLIVE does not d
 
 That section is in **early access**. The Nexus Seal is in production use in early implementations. Metistry publishes a summary of the seal and the full text of section 7.6 (seal references). The full normative text and the verification keys are available to implementers on request, through Metistry. Until that text is public, an implementer that issues sealed claims needs early access.
 
-**Without early access.** Everything but the seal can be built and tested. A claim made to test a system or to show its shape MAY carry a seal reference whose `standard` is `example/unsigned`. It carries `test: true` (8.2), it proves nothing, and a Reader MUST NOT rely on it.
+**Without early access.** Everything but the seal can be built and tested. A claim made to test a system or to show its shape MAY carry a seal reference whose `standard` is `example/unsigned`. Its `id` is any value in the form of a fingerprint, and points at nothing. It carries `test: true` (8.2), it proves nothing, and a Reader MUST NOT rely on it.
 
 ### 8.5 Seals
 
@@ -1688,7 +1688,8 @@ A Reader given an Atlas MUST check that:
 18. nothing in the Atlas goes past its `work.depth`: an Atlas at `pages` or `inventory` holds no facts, changes, uses or variants,
 19. `essential` and `essential_by` stand together, and every `action`, `sound` and `event` is essential, unless a person went through the list (`work.made.elements` is `person` or `mix`),
 20. a change's `cause` names an `action` or an `event` that is in the change's `origin` scene,
-21. `enters` is on a change of `condition` only, and the first variant the change's `origin` scene lists for the element does not have the change's `prior` as its condition.
+21. `enters` is on a change of `condition` only, and the first variant the change's `origin` scene lists for the element does not have the change's `prior` as its condition,
+22. where a scene carries both `hash` and `blocks`, the `hash` is the fingerprint of those `blocks` (3.4).
 
 A Reader given an Atlas, its pages and its salt MUST also check that each citation's block has the fingerprint at its `line` in the scene's `blocks`, and, where `citations` is `by-block`, that the block has at least as many words as `words.to`.
 
@@ -1725,7 +1726,9 @@ A Reader given two Atlas versions and the claim entries pinned to each SHOULD ch
 2. every scene in scope whose fingerprint differs between the two versions has `changed` in the later entry,
 3. each `initialed` in the later entry is the one in the earlier entry.
 
-A Reader given a structure record MUST check that the Atlas version it names is the one the Reader holds, that every scene its marks cite is in that version, that each term is in its declared profile where the profile publishes a term list, and that at most one strand is the baseline.
+A structure record an Atlas carries MAY name an earlier version of that Atlas, or an Atlas it was made from, because an issuer carries a record unchanged (3.6). A Reader shows such a record as written against that earlier version, and MUST NOT read its marks as marks on this one.
+
+A Reader given a structure record MUST check that the Atlas version it names is the one the Reader holds, unless the record was carried, that every scene its marks cite is in that version, that each term is in its declared profile where the profile publishes a term list, and that at most one strand is the baseline.
 
 `tools/check.py` makes the checks on one Atlas, `tools/parent_checks.py` those on an Atlas and its parent, and `tools/claim_checks.py` those on a claim and its Atlas and on two entries. `tools/covered_scenes.py` says which scenes of a later version a consent covers, and which of them changed (7.7). None of them checks a document against its schema: `tools/README.md` shows how. `python tools/test_all.py` runs every test in this repository.
 
@@ -1774,7 +1777,7 @@ No witness signs the ARCLIVE seal registry's heads at launch, unless a party oth
 
 Anyone may add a namespace to an Atlas, without asking. A namespace begins with `x-`. What a namespace holds is its owner's own: sizes and budgets, factors for a schedule, a choice of technique, a result of its own analysis that it chooses to publish (1.4), an address that says which version is current. This specification sets how a namespace travels, and nothing about what is in it.
 
-**Where an extension sits.** An `extensions` member MAY sit at the top of a document and on any record that has an `id`: an element, a variant, a scene, a fact, a change or a structure mark. It holds one block for each namespace, as `extensions.<namespace>`.
+**Where an extension sits.** An `extensions` member MAY sit at the top of a document and on any record that has an `id`: an element, a variant, a scene, a fact, a change or a structure mark. A moment carries none, because an issuer works the moments out again for each version. An extension about a moment sits on a scene at that moment. It holds one block for each namespace, as `extensions.<namespace>`.
 
 **What every block carries.** Each block carries one core member, which anyone can read without knowing the namespace: `written_against`, as `{ id, version }`, the Atlas version the block was written against. Whoever writes the block sets it. Whoever carries the block leaves it alone. Everything else in the block is the namespace's own.
 

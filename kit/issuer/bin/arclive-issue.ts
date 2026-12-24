@@ -41,7 +41,7 @@ const HELP = `arclive-issue prepare|finish|run|count|sort <script> [options]
   --title TEXT          the script's title (default: the file's title page, or the file's name when that has none)
   --kind KIND           feature, short, series, micro-series, episode or other (default: feature, whatever the script's length)
   --language TAG        BCP 47 language tag (default: en)
-  --draft N             the draft number
+  --draft LABEL         the draft's label, such as 2 or "Blue revision"
   --no-quotes           finish and run: an Atlas without quotes (5.3): each citation carries the span of its words
   --issuer-id URI       the issuer's id: an https address under its own domain, or urn:uuid:... (required)
   --issuer-name TEXT    the issuer's name, for a person to read
@@ -155,7 +155,7 @@ const script: Script = {
   title: named(values.title) ?? named(got.title) ?? path.basename(file).replace(/\.[^.]+$/, ''),
   kind: values.kind as Script['kind'],
   language: values.language,
-  draft: values.draft ? Number(values.draft) : null,
+  draft: values.draft?.trim() || null,
   blocks: got.blocks,
   ...(got.pagesState && Object.keys(got.pagesState).length ? { pagesState: got.pagesState } : {}),
 };

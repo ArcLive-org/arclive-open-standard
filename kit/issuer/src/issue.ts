@@ -30,8 +30,8 @@ export interface Script {
   kind: 'feature' | 'short' | 'series' | 'micro-series' | 'episode' | 'other';
   /** a BCP 47 language tag, such as en */
   language: string;
-  /** the draft number, when the writer gives one */
-  draft?: number | null;
+  /** the draft's label, when the writer gives one: 2, or "Blue revision" */
+  draft?: number | string | null;
   blocks: readonly ScriptBlock[];
   /** the state of the pages, only as the source file states it (5.12): Final Draft's revision sets and locks */
   pagesState?: PagesState | null;

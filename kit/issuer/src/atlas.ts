@@ -223,7 +223,8 @@ export interface ExportInput {
     title: string;
     kind: 'feature' | 'short' | 'series' | 'micro-series' | 'episode' | 'other';
     language: string;
-    draft: number | null;
+    /** the draft's label, as the writer gives it: 2, or "Blue revision" */
+    draft: number | string | null;
     blocks: readonly ScriptBlock[];
     answer: string;
     issuer: Issuer;
@@ -2132,7 +2133,7 @@ const RULES: Array<[
     [/^work\.depth$/, oneOf('pages', 'inventory', 'states')],
     [/^work\.made\.(scenes|elements|appearances|states|essential)$/, oneOf('rules', 'person', 'model', 'mix')],
     [/^work\.script\.hash$/, isPrint],
-    [/^work\.script\.draft$/, (v) => (WHOLE.test(v) ? null : 'not a whole number')],
+    [/^work\.script\.draft$/, (v) => (v.trim() && v.length <= 60 && !/[\r\n]/.test(v) ? null : 'not a label of one line, 60 characters or fewer')],
     [/^world\.attribute_list$/, (v) => (/^[0-9]+\.[0-9]+$/.test(v) ? null : 'not a version number')],
     [/^world\.elements\[\]\.id$/, isId],
     [/^world\.elements\[\]\.status$/, oneOf('retired')],

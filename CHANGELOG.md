@@ -18,14 +18,18 @@ The rest of this list comes from a first-time implementer's faults, found on the
 * 7.7 says what a likeness registry compares when a scene changed, what makes a use outside the terms, and what a new name does to a consent. An element with no variants is the same as one with no condition, so a first injury late in a script changes no scene before it.
 * `usages`, `territory` and `term` have a stated form (7.5). A term runs from the first entry unless the terms say otherwise.
 * A claim made without early access to the seal MAY carry `example/unsigned`, with `test: true` (8.4).
-* 12.1 has a check 21, for `enters`. Checks 1, 13 and 16 name cases they left unsaid.
+* 12.1 has a check 21, for `enters`, and a check 22: a scene's fingerprint is the fingerprint of its blocks. Checks 1, 13 and 16 name cases they left unsaid.
+* **A structure record an issuer carried may name an earlier version** (12.1). Before, 3.6 told an issuer to carry it unchanged and 12.1 then called it an error.
+* **A variant may carry an extension** (14). The text said so and the schema refused it. The schema now also requires `written_against` in an extension on a fact or a change. A moment carries none.
+* `since` is the scene in which a variant first holds (5.11). The text named another scene.
+* A condition first stated in a later scene makes a second variant (5.11). A `version` is a whole number. A condition in a namespace is written `x-<name>:<word>` (5.2). A `removed` scene in a consent keeps the last fingerprint it had (7.5).
 
 ### The tools and the examples
 
 * `tools/claim_checks.py` makes the checks on a claim and its Atlas, and on two entries. `tools/fits.py` checks a file against its schema.
 * `tools/covered_scenes.py` takes a consent and two Atlas versions. Before, it ignored them and ran its own cases.
 * `tools/check.py` reads the old kinds `prop` and `wardrobe` only with `--old-words`, and catches three faults it let pass.
-* The examples belong together: three versions of one Atlas, and consents about those versions.
+* The examples belong together: three versions of one Atlas, and consents about those versions. The fingerprint of the pages in the two briefs was wrong, and is right.
 
 ### The kit
 
@@ -35,6 +39,7 @@ The rest of this list comes from a first-time implementer's faults, found on the
 * **A vehicle no longer goes missing from a scene** whose action line says it is moving, when a heading says so too.
 * The first time a script shows a thing, a change shown there leaves both states: whole, then torn.
 * New clothing ends the clothing before it, and no longer a key on a string.
+* A draft can have any label, such as "Blue revision", and not only a number.
 * The report lists what was renamed, and ages stated in different words. The command line takes `--made person`.
 * `kit/NEW-VERSIONS.md`: a suggestion for how a new version, or a change to a consent, reaches other tools.
 

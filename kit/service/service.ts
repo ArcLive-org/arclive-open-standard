@@ -233,7 +233,7 @@ async function scriptOf(body: Record<string, unknown>, convert: Convert | undefi
   if (!blocks.some((b) => b.kind === 'scene')) throw new Refused(422, 'the script has no scene headings');
   const kind = (s.kind ?? 'feature') as Script['kind'];
   if (!KINDS.includes(kind)) throw new Refused(400, `script.kind must be one of ${KINDS.join(', ')}`);
-  const script: Script = { title: title ?? 'Untitled', kind, language: typeof s.language === 'string' ? s.language : 'en', draft: typeof s.draft === 'number' ? s.draft : null, blocks, ...(pagesState && Object.keys(pagesState).length ? { pagesState } : {}) };
+  const script: Script = { title: title ?? 'Untitled', kind, language: typeof s.language === 'string' ? s.language : 'en', draft: typeof s.draft === 'number' ? s.draft : typeof s.draft === 'string' && s.draft.trim() ? s.draft.trim() : null, blocks, ...(pagesState && Object.keys(pagesState).length ? { pagesState } : {}) };
   return { script, ...(converted ? { converted } : {}) };
 }
 
