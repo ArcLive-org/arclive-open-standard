@@ -1,0 +1,96 @@
+{
+  "arclive": "0.2.0",
+  "document": "claim",
+  "claim": "consent",
+  "issuer": "likeness.example",
+  "person": {
+    "ref": "person:7c1d",
+    "registry": "likeness.example",
+    "assurance": "verified",
+    "human_reviewed": true
+  },
+  "portrayal": {
+    "character": "el:mara",
+    "production": "night-shift-pilot",
+    "portrayal_type": "digital-replica",
+    "likeness": [
+      "visual",
+      "voice"
+    ]
+  },
+  "attesting": [
+    {
+      "role": "person",
+      "ref": "person:7c1d",
+      "signed_at": "2026-12-20T18:04:00Z"
+    }
+  ],
+  "representation": {
+    "type": "none"
+  },
+  "status": "active",
+  "id": "https://likeness.example/consent/k1",
+  "issued_at": "2026-12-20T18:05:00Z",
+  "entry": 1,
+  "about": {
+    "atlas": "urn:uuid:5f0c7a52-1d3e-4b8a-9c61-2a7e4d90b113",
+    "atlas_version": "3"
+  },
+  "brief": {
+    "id": "https://studio.example/briefs/ns-mara-01",
+    "hash": "sha256:a58f638a2b83b05d63dad65197876f2af90bf2b238fb6089a0ab096da684da5f"
+  },
+  "terms": {
+    "kind": "agreed",
+    "id": "https://studio.example/briefs/ns-mara-01",
+    "version": "1",
+    "mode": "ask-first",
+    "policy": {
+      "id": "policy:7c1d",
+      "version": "4"
+    }
+  },
+  "scope": {
+    "scenes": [
+      {
+        "scene": "scene:ep1-s01",
+        "status": "active",
+        "hash": "sha256:74566c07a62e309d50dbac7b5934fcd14418e7cfdfe66cde204088c06b725e5a",
+        "initialed": {
+          "at": "2026-12-20T18:02:00Z",
+          "hash": "sha256:74566c07a62e309d50dbac7b5934fcd14418e7cfdfe66cde204088c06b725e5a"
+        }
+      },
+      {
+        "scene": "scene:ep1-s03",
+        "status": "active",
+        "hash": "sha256:9ad2c70000000000000000000000000000000000000000000000000000000000",
+        "initialed": {
+          "at": "2026-12-20T18:03:00Z",
+          "hash": "sha256:9ad2c70000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "usages": [
+      "streaming",
+      "social-promotion"
+    ],
+    "territory": "worldwide",
+    "term": "P2Y",
+    "name_credit": false
+  },
+  "consent_method": "sign",
+  "instrument": {
+    "hash": "sha256:41ab77e0",
+    "meta_key": "https://likeness.example/instruments/k1"
+  },
+  "shown": {
+    "level": "pages",
+    "pages_attached": true
+  },
+  "seal": {
+    "standard": "example/unsigned",
+    "id": "sha256:00aa",
+    "at": "2026-12-20T18:05:00Z"
+  }
+}

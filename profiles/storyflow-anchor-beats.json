@@ -1,0 +1,8 @@
+{
+  "profile": "storyflow/anchor-beats/1",
+  "steward": "StoryFlow Labs, Inc.",
+  "terms": {
+    "span": ["status-quo", "plot-goal", "emerging-pursuit"],
+    "point": ["inciting-incident", "commitment", "strategy-change", "apparent-verdict", "plot-twist", "reckoning", "resolution"]
+  }
+}

@@ -1,0 +1,1085 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arclive.org/schema/0.2/claim-brief.schema.json",
+  "title": "ARCLIVE claims and briefs, version 0.2.0 (draft)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Claim"
+    },
+    {
+      "$ref": "#/$defs/Brief"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:.+$"
+    },
+    "Hash": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+:[0-9a-f]+$"
+    },
+    "About": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "atlas": {
+          "$ref": "#/$defs/Id",
+          "description": "The Atlas the document is about."
+        },
+        "atlas_version": {
+          "type": "string",
+          "description": "The Atlas version its scenes were read from."
+        },
+        "work": {
+          "$ref": "#/$defs/Id",
+          "description": "Authorship only: the work, by the Atlas's id."
+        },
+        "from_script_hash": {
+          "$ref": "#/$defs/Hash",
+          "description": "Authorship only: the fingerprint of the first draft the attestation covers."
+        }
+      },
+      "description": "For consent, the Atlas version. For authorship, the work and the first draft the attestation covers (8.1).",
+      "oneOf": [
+        {
+          "required": [
+            "atlas",
+            "atlas_version"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "work"
+                ]
+              },
+              {
+                "required": [
+                  "from_script_hash"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "work",
+            "from_script_hash"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "atlas"
+                ]
+              },
+              {
+                "required": [
+                  "atlas_version"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "PersonRef": {
+      "type": "object",
+      "required": [
+        "ref",
+        "registry",
+        "assurance",
+        "human_reviewed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "registry": {
+          "type": "string"
+        },
+        "assurance": {
+          "enum": [
+            "self",
+            "reviewed",
+            "verified",
+            "attested"
+          ]
+        },
+        "human_reviewed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SealRef": {
+      "type": "object",
+      "required": [
+        "standard",
+        "id",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "standard": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "key_id": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "entry": {
+          "type": "string"
+        },
+        "verifier": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Portrayal": {
+      "type": "object",
+      "required": [
+        "character",
+        "production",
+        "portrayal_type",
+        "likeness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "character": {
+          "$ref": "#/$defs/Id"
+        },
+        "production": {
+          "type": "string"
+        },
+        "portrayal_type": {
+          "enum": [
+            "performed",
+            "digital-replica"
+          ],
+          "description": "performed: the person does the performing. digital-replica: a generated representation readily identifiable as the person, whether or not the person is named."
+        },
+        "likeness": {
+          "$ref": "#/$defs/Likeness"
+        }
+      }
+    },
+    "Claim": {
+      "type": "object",
+      "required": [
+        "arclive",
+        "document",
+        "id",
+        "claim",
+        "issuer",
+        "issued_at",
+        "entry",
+        "about",
+        "status",
+        "seal"
+      ],
+      "properties": {
+        "arclive": {
+          "type": "string"
+        },
+        "document": {
+          "const": "claim"
+        },
+        "id": {
+          "$ref": "#/$defs/Id",
+          "description": "The claim's lasting identifier. It SHOULD be the https address at which its issuer serves it."
+        },
+        "claim": {
+          "enum": [
+            "consent",
+            "authorship"
+          ]
+        },
+        "issuer": {
+          "type": "string",
+          "description": "Who issued and sealed the claim: a likeness registry, or the issuer of the Atlas."
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entry": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "This entry's position in the claim's history. 1 is the first."
+        },
+        "about": {
+          "$ref": "#/$defs/About"
+        },
+        "status": {
+          "enum": [
+            "offered",
+            "active",
+            "withdrawn",
+            "expired",
+            "superseded"
+          ]
+        },
+        "seal": {
+          "$ref": "#/$defs/SealRef"
+        },
+        "test": {
+          "const": true,
+          "description": "Present only on a claim made to test a system. It stands for nothing."
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "claim": {
+              "const": "consent"
+            },
+            "person": {
+              "$ref": "#/$defs/PersonRef"
+            },
+            "portrayal": {
+              "$ref": "#/$defs/Portrayal"
+            },
+            "scope": {
+              "type": "object",
+              "required": [
+                "scenes",
+                "usages",
+                "territory",
+                "term"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "scenes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "scene",
+                      "status",
+                      "hash"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "scene": {
+                        "$ref": "#/$defs/Id"
+                      },
+                      "status": {
+                        "enum": [
+                          "active",
+                          "outside",
+                          "declined",
+                          "removed"
+                        ],
+                        "description": "active: the consent covers the portrayal in this scene. outside: in this Atlas version the use in this scene is outside the terms. declined: the person declined this scene at signing. removed: the scene is no longer in the Atlas. A scene the production omitted keeps its status and carries omitted: true."
+                      },
+                      "hash": {
+                        "$ref": "#/$defs/Hash",
+                        "description": "The scene's fingerprint in the Atlas version this entry names."
+                      },
+                      "omitted": {
+                        "const": true,
+                        "description": "The production omitted the scene (5.12). It keeps its status, nothing of it is made while it is omitted, and it is checked again when it comes back (7.7)."
+                      },
+                      "initialed": {
+                        "type": "object",
+                        "required": [
+                          "at",
+                          "hash"
+                        ],
+                        "additionalProperties": false,
+                        "description": "When the person initialed this scene at signing, and the scene's fingerprint then. Evidence of what the person read. Carried unchanged into later entries. Absent when the person did not review the scene.",
+                        "properties": {
+                          "at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "hash": {
+                            "$ref": "#/$defs/Hash"
+                          }
+                        }
+                      },
+                      "changed": {
+                        "type": "boolean",
+                        "description": "True when the scene changed since the entry before."
+                      }
+                    }
+                  }
+                },
+                "usages": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "territory": {
+                  "type": "string"
+                },
+                "term": {
+                  "type": "string"
+                },
+                "name_credit": {
+                  "type": "boolean",
+                  "description": "Whether the production may credit the person by name. Separate from the portrayal."
+                }
+              }
+            },
+            "consent_method": {
+              "enum": [
+                "confirm",
+                "sign",
+                "sign-countersign"
+              ]
+            },
+            "instrument": {
+              "type": "object",
+              "required": [
+                "hash",
+                "meta_key"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "hash": {
+                  "type": "string"
+                },
+                "meta_key": {
+                  "type": "string"
+                }
+              }
+            },
+            "attesting": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "ref"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "person",
+                      "counsel",
+                      "union",
+                      "advocate"
+                    ]
+                  },
+                  "ref": {
+                    "type": "string"
+                  },
+                  "signed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "representation": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "enum": [
+                    "counsel",
+                    "union",
+                    "none"
+                  ]
+                },
+                "counsel_negotiated": {
+                  "type": "boolean"
+                },
+                "terms_clear_and_conspicuous": {
+                  "type": "boolean"
+                },
+                "cba_covers_digital_replicas": {
+                  "type": "boolean"
+                },
+                "attested_by": {
+                  "type": "string"
+                }
+              },
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "none"
+                  }
+                }
+              },
+              "then": {
+                "maxProperties": 1
+              },
+              "else": {
+                "required": [
+                  "attested_by"
+                ]
+              },
+              "description": "Whether counsel or a union took part. A firm that manages the person is in `advocate`."
+            },
+            "compensation": {
+              "type": "string"
+            },
+            "revocation": {
+              "type": "string"
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^x-[a-z0-9-]+$"
+              }
+            },
+            "shown": {
+              "type": "object",
+              "required": [
+                "level",
+                "pages_attached"
+              ],
+              "additionalProperties": false,
+              "description": "What the person was shown before agreeing.",
+              "properties": {
+                "level": {
+                  "$ref": "#/$defs/Visibility"
+                },
+                "pages_attached": {
+                  "type": "boolean",
+                  "description": "Whether the script pages of the covered scenes were attached."
+                },
+                "description": {
+                  "type": "object",
+                  "required": [
+                    "by"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Present only when a description not written by the writer was shown.",
+                  "properties": {
+                    "by": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "pages"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "pages_attached": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            "terms": {
+              "description": "The terms the consent rests on. A use the person rules out is never here.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "title": "policy: the person's standing terms",
+                  "required": [
+                    "kind",
+                    "id",
+                    "version",
+                    "mode"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "policy"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "title": "agreement: what the person signed with an advocate, which the advocate holds",
+                  "required": [
+                    "kind",
+                    "held_by",
+                    "attested_at",
+                    "mode",
+                    "policy"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "agreement"
+                    },
+                    "held_by": {
+                      "type": "string"
+                    },
+                    "attested_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "policy": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "version"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "title": "agreed: terms set for this brief, when the person read it and agreed",
+                  "required": [
+                    "kind",
+                    "id",
+                    "version",
+                    "mode"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "agreed"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "policy": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "version"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "check": {
+              "type": "object",
+              "required": [
+                "result",
+                "read"
+              ],
+              "additionalProperties": false,
+              "description": "Present on an entry issued because the Atlas changed: what the likeness registry's check against the terms found, and what it read. Below the pages level the result rests on the undertaking in the brief.",
+              "properties": {
+                "result": {
+                  "enum": [
+                    "unchanged",
+                    "within",
+                    "outside"
+                  ],
+                  "description": "unchanged: no scene in scope changed. within: every changed scene is within the terms. outside: the use in at least one changed scene is outside the terms."
+                },
+                "read": {
+                  "$ref": "#/$defs/Visibility",
+                  "description": "The level the check read at. Never above what the likeness registry read, or what the brief disclosed."
+                }
+              }
+            },
+            "brief": {
+              "type": "object",
+              "required": [
+                "id",
+                "hash"
+              ],
+              "additionalProperties": false,
+              "description": "The brief this consent answers, by identifier and document fingerprint. The brief carries the production's undertaking.",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "hash": {
+                  "$ref": "#/$defs/Hash"
+                }
+              }
+            },
+            "advocate": {
+              "type": "object",
+              "required": [
+                "ref"
+              ],
+              "additionalProperties": false,
+              "description": "A firm that manages the person's work. Not representation.",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "agreement": {
+                  "type": "object",
+                  "required": [
+                    "held",
+                    "attested_at"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The firm states that it holds the person's signed agreement. The statement is held, not the agreement.",
+                  "properties": {
+                    "held": {
+                      "const": true
+                    },
+                    "attested_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "person",
+            "portrayal",
+            "brief",
+            "terms",
+            "scope",
+            "consent_method",
+            "instrument",
+            "attesting",
+            "representation",
+            "shown"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "consent_method": {
+                    "const": "confirm"
+                  }
+                },
+                "required": [
+                  "consent_method"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "terms": {
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "policy",
+                          "agreement"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "terms": {
+                    "properties": {
+                      "kind": {
+                        "const": "agreed"
+                      }
+                    }
+                  },
+                  "shown": {
+                    "properties": {
+                      "level": {
+                        "enum": [
+                          "scenes",
+                          "pages"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "person": {
+                    "properties": {
+                      "assurance": {
+                        "const": "attested"
+                      }
+                    },
+                    "required": [
+                      "assurance"
+                    ]
+                  }
+                },
+                "required": [
+                  "person"
+                ]
+              },
+              "then": {
+                "required": [
+                  "advocate"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "attesting": {
+                    "not": {
+                      "contains": {
+                        "properties": {
+                          "role": {
+                            "const": "person"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "attesting"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "consent_method": {
+                    "const": "confirm"
+                  },
+                  "terms": {
+                    "properties": {
+                      "kind": {
+                        "const": "agreement"
+                      }
+                    }
+                  },
+                  "advocate": {
+                    "required": [
+                      "agreement"
+                    ]
+                  }
+                },
+                "required": [
+                  "advocate"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "terms": {
+                    "properties": {
+                      "kind": {
+                        "const": "agreement"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "advocate": {
+                    "required": [
+                      "agreement"
+                    ]
+                  },
+                  "attesting": {
+                    "contains": {
+                      "properties": {
+                        "role": {
+                          "const": "advocate"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "advocate"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "withdrawn",
+                      "expired"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "check"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "claim": {
+              "const": "authorship"
+            },
+            "writer": {
+              "$ref": "#/$defs/PersonRef"
+            },
+            "role": {
+              "enum": [
+                "writer",
+                "co-writer",
+                "adapter",
+                "translator"
+              ]
+            },
+            "process": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "role"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "Brief": {
+      "type": "object",
+      "required": [
+        "arclive",
+        "document",
+        "id",
+        "production",
+        "by",
+        "created_at",
+        "about",
+        "character",
+        "portrayal_type",
+        "likeness",
+        "scenes",
+        "usages",
+        "territory",
+        "term",
+        "discloses",
+        "undertaking",
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "arclive": {
+          "type": "string"
+        },
+        "document": {
+          "const": "brief"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "production": {
+          "type": "string",
+          "description": "The requesting production."
+        },
+        "by": {
+          "type": "string",
+          "description": "Who issues the brief for the production."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "about": {
+          "$ref": "#/$defs/About"
+        },
+        "character": {
+          "$ref": "#/$defs/Id"
+        },
+        "portrayal_type": {
+          "enum": [
+            "performed",
+            "digital-replica"
+          ],
+          "description": "performed: the person does the performing. digital-replica: a generated representation readily identifiable as the person, whether or not the person is named."
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "usages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "territory": {
+          "type": "string"
+        },
+        "term": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "object",
+          "required": [
+            "hash",
+            "meta_key"
+          ],
+          "additionalProperties": false,
+          "description": "The script pages the production attaches, by fingerprint and location. The pages are never in the brief.",
+          "properties": {
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "description": "The pages fingerprint (3.4)."
+            },
+            "meta_key": {
+              "type": "string"
+            }
+          }
+        },
+        "registry": {
+          "type": "string"
+        },
+        "person": {
+          "type": "string",
+          "description": "The registry's identifier for the person asked, when the brief is addressed to one person."
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^x-[a-z0-9-]+$"
+          }
+        },
+        "likeness": {
+          "$ref": "#/$defs/Likeness"
+        },
+        "name_credit": {
+          "type": "boolean"
+        },
+        "discloses": {
+          "$ref": "#/$defs/Visibility",
+          "description": "The level the production will show the person. A brief clears only when this meets the person's minimum."
+        },
+        "undertaking": {
+          "type": "object",
+          "required": [
+            "by",
+            "at"
+          ],
+          "additionalProperties": false,
+          "description": "The production's standing undertaking: in every version of the Atlas, for as long as a consent that answers this brief stands, the use stays within the categories this brief declares. Made once, here. It is not repeated for each version.",
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "mode": {
+          "enum": [
+            "open-call",
+            "ask-first"
+          ],
+          "description": "open-call: answered from the person's standing terms. ask-first: the person reads it and answers."
+        }
+      },
+      "if": {
+        "properties": {
+          "discloses": {
+            "const": "pages"
+          }
+        },
+        "required": [
+          "discloses"
+        ]
+      },
+      "then": {
+        "required": [
+          "pages"
+        ]
+      }
+    },
+    "Visibility": {
+      "enum": [
+        "category",
+        "character",
+        "scenes",
+        "pages"
+      ],
+      "description": "How much of the intended use the person is shown. Each level includes the ones before it. category: the categories of use, the territory and the term. character: also the character and the facts on record about it. scenes: also each covered scene's heading, who and what is present, the character's state and the changes that take effect. pages: also the script pages of the covered scenes."
+    },
+    "Likeness": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "visual",
+          "voice"
+        ]
+      },
+      "description": "What of the person is portrayed: how the person looks, how the person sounds, or both."
+    }
+  }
+}

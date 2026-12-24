@@ -1,0 +1,1646 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arclive.org/schema/0.2/atlas.schema.json",
+  "title": "ARCLIVE Atlas, version 0.2.0 (draft)",
+  "type": "object",
+  "required": [
+    "arclive",
+    "document",
+    "id",
+    "version",
+    "issuer",
+    "work",
+    "world"
+  ],
+  "properties": {
+    "arclive": {
+      "const": "0.2.0"
+    },
+    "document": {
+      "const": "atlas"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(urn:uuid:[0-9a-f-]{36}|https://.+)$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "issuer": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(urn:uuid:[0-9a-f-]{36}|https://.+)$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "with_writer": {
+          "type": "boolean",
+          "description": "false when the Atlas was made without the writer taking part (3.5)"
+        }
+      }
+    },
+    "parent": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "fingerprint",
+        "salt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "type": "string"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "salt": {
+          "enum": [
+            "kept",
+            "new"
+          ]
+        }
+      }
+    },
+    "corrections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Correction"
+      }
+    },
+    "proof": {
+      "type": "object",
+      "properties": {
+        "authorship": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "document",
+              "claim",
+              "seal"
+            ],
+            "properties": {
+              "document": {
+                "const": "claim"
+              },
+              "claim": {
+                "const": "authorship"
+              }
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "script_hash",
+            "seal"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "script_hash": {
+              "$ref": "#/$defs/Print"
+            },
+            "seal": {
+              "type": "object"
+            },
+            "previous": {
+              "type": "object"
+            }
+          }
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "by",
+              "at",
+              "creates_version"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "proposals"
+                ]
+              },
+              {
+                "required": [
+                  "operations"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "world": {
+      "type": "object",
+      "required": [
+        "attribute_list",
+        "elements",
+        "scenes",
+        "moments"
+      ],
+      "properties": {
+        "attribute_list": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Element"
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scene"
+          }
+        },
+        "moments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "story_order"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/Id"
+              },
+              "story_order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "day": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "clock": {
+                "type": "string"
+              },
+              "relative_to": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Change"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Binding"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "$ref": "#/$defs/Extensions"
+    },
+    "citations": {
+      "const": "by-block",
+      "description": "The Atlas carries no quotes; each citation carries words: [from, to] (5.3)."
+    },
+    "structures": {
+      "type": "array",
+      "description": "Structure records that travel with the Atlas (3.1, 6.3). Left out of the document fingerprint.",
+      "items": {
+        "type": "object",
+        "required": [
+          "document",
+          "id",
+          "atlas",
+          "issuer",
+          "marks"
+        ],
+        "properties": {
+          "document": {
+            "const": "structure"
+          },
+          "atlas": {
+            "type": "object",
+            "required": [
+              "id",
+              "version"
+            ]
+          },
+          "marks": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "detached": {
+      "type": "array",
+      "description": "Extension blocks whose record has left the Atlas (14). Left out of the document fingerprint.",
+      "items": {
+        "type": "object",
+        "required": [
+          "record",
+          "namespace",
+          "block"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "record": {
+            "$ref": "#/$defs/Id"
+          },
+          "namespace": {
+            "type": "string",
+            "pattern": "^x-"
+          },
+          "block": {
+            "type": "object",
+            "required": [
+              "written_against"
+            ]
+          }
+        }
+      }
+    },
+    "work": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "feature",
+            "short",
+            "series",
+            "micro-series",
+            "episode",
+            "other"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+        },
+        "script": {
+          "type": "object",
+          "required": [
+            "hash",
+            "recipe"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hash": {
+              "$ref": "#/$defs/Print"
+            },
+            "recipe": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "draft": {
+              "type": "string"
+            },
+            "pages_state": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The state of the script's pages, as the source file states it (5.12).",
+              "properties": {
+                "scenes_locked": {
+                  "type": "boolean"
+                },
+                "pages_locked": {
+                  "type": "boolean"
+                },
+                "revisions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "current": {
+                  "type": "string"
+                },
+                "pages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "label"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "label": {
+                        "$ref": "#/$defs/Label"
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "omitted": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              },
+              "dependentRequired": {
+                "current": [
+                  "revisions"
+                ]
+              }
+            }
+          }
+        },
+        "depth": {
+          "enum": [
+            "pages",
+            "inventory",
+            "states"
+          ],
+          "description": "How far the whole Atlas goes (3.5)"
+        },
+        "made": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scenes": {
+              "enum": [
+                "rules",
+                "person",
+                "model",
+                "mix"
+              ]
+            },
+            "elements": {
+              "enum": [
+                "rules",
+                "person",
+                "model",
+                "mix"
+              ]
+            },
+            "appearances": {
+              "enum": [
+                "rules",
+                "person",
+                "model",
+                "mix"
+              ]
+            },
+            "states": {
+              "enum": [
+                "rules",
+                "person",
+                "model",
+                "mix"
+              ]
+            },
+            "essential": {
+              "enum": [
+                "rules",
+                "person",
+                "model",
+                "mix"
+              ],
+              "description": "There only when the whole list was gone through for the tag (3.5, 5.1)"
+            }
+          },
+          "description": "What made each part, by kind of method and never by product (3.5)",
+          "required": [
+            "scenes"
+          ]
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "number"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/Id"
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "title",
+        "kind",
+        "language",
+        "script",
+        "depth",
+        "made"
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      }
+    }
+  },
+  "dependentRequired": {
+    "corrections": [
+      "parent"
+    ]
+  },
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:.+$"
+    },
+    "Element": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "names"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "character",
+            "group",
+            "place",
+            "thing",
+            "clothing",
+            "action",
+            "sound",
+            "event",
+            "world-rule"
+          ],
+          "description": "In the story's own terms (1.3, 5.1)"
+        },
+        "subtype": {
+          "enum": [
+            "vehicle",
+            "furnishing",
+            "greenery"
+          ],
+          "description": "On a thing only"
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Name"
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          }
+        },
+        "within": {
+          "$ref": "#/$defs/Id"
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Variant"
+          }
+        },
+        "essential": {
+          "const": true,
+          "description": "The element matters to the story by the test of 5.1. Never false, and never with a reason."
+        },
+        "essential_by": {
+          "enum": [
+            "rules",
+            "person",
+            "model"
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "retired"
+          ]
+        },
+        "merged_into": {
+          "$ref": "#/$defs/Id"
+        },
+        "split_from": {
+          "$ref": "#/$defs/Id"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "by": {
+          "$ref": "#/$defs/By"
+        },
+        "member_of": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "is_kind": {
+          "const": true
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "On a group, where the pages give a number (5.1)"
+        },
+        "one_per_scene": {
+          "const": true
+        },
+        "real_person": {
+          "const": true,
+          "description": "Set by the writer only (5.1)"
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "identifierScope",
+              "identifierValue"
+            ]
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "merged_into"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "retired"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "subtype"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "thing"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "group"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "real_person"
+            ]
+          },
+          "then": {
+            "required": [
+              "by"
+            ],
+            "properties": {
+              "by": {
+                "const": "writer"
+              }
+            }
+          }
+        }
+      ],
+      "description": "5.1",
+      "additionalProperties": false,
+      "dependentRequired": {
+        "essential": [
+          "essential_by"
+        ],
+        "essential_by": [
+          "essential"
+        ]
+      }
+    },
+    "Correction": {
+      "type": "object",
+      "required": [
+        "op",
+        "target",
+        "reason",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "enum": [
+            "retire",
+            "merge",
+            "split",
+            "kind",
+            "drop",
+            "add"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/Id"
+        },
+        "into": {
+          "$ref": "#/$defs/Id"
+        },
+        "new": {
+          "$ref": "#/$defs/Id"
+        },
+        "reason": {
+          "enum": [
+            "not_in_script",
+            "same_thing",
+            "two_things",
+            "wrong_kind",
+            "not_stated",
+            "missing",
+            "rejected"
+          ]
+        },
+        "cite": {
+          "type": "object",
+          "required": [
+            "scene",
+            "line"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "scene": {
+              "$ref": "#/$defs/Id"
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "quote": {
+              "type": "string"
+            },
+            "block": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^(writer|envoy:.+)$"
+        },
+        "record": {
+          "type": "object",
+          "required": [
+            "attribute"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "element": {
+              "$ref": "#/$defs/Id"
+            },
+            "attribute": {
+              "type": "string"
+            },
+            "value": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "off": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "merge"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "into"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "split"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "new",
+              "cite"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "drop",
+                  "add"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cite"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "rejected"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cite",
+              "record"
+            ],
+            "properties": {
+              "by": {
+                "const": "writer"
+              },
+              "op": {
+                "enum": [
+                  "drop",
+                  "retire"
+                ]
+              },
+              "cite": {
+                "required": [
+                  "block"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Label": {
+      "type": "string",
+      "description": "A label as printed: a scene number (55A) or a page (55A, 10-11)."
+    },
+    "Extensions": {
+      "type": "object",
+      "description": "One block per namespace (14). The document fingerprint leaves every extensions member out (3.4).",
+      "propertyNames": {
+        "pattern": "^x-[a-z0-9][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "written_against"
+        ],
+        "properties": {
+          "written_against": {
+            "type": "object",
+            "required": [
+              "id",
+              "version"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/Id"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          },
+          "seal": {
+            "type": "object",
+            "description": "The namespace owner's seal over { record, block } (14)."
+          }
+        }
+      }
+    },
+    "Scene": {
+      "type": "object",
+      "required": [
+        "id",
+        "told_order",
+        "moment"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "told_order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "episode": {
+          "$ref": "#/$defs/Id"
+        },
+        "moment": {
+          "$ref": "#/$defs/Id"
+        },
+        "hash": {
+          "$ref": "#/$defs/Print"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          }
+        },
+        "when": {
+          "type": "object",
+          "required": [
+            "relation",
+            "of",
+            "grade",
+            "cite",
+            "by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "relation": {
+              "enum": [
+                "before",
+                "after",
+                "same"
+              ]
+            },
+            "of": {
+              "$ref": "#/$defs/Id"
+            },
+            "grade": {
+              "enum": [
+                "stated",
+                "implied"
+              ]
+            },
+            "cite": {
+              "$ref": "#/$defs/Citation"
+            },
+            "by": {
+              "$ref": "#/$defs/By"
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "carried": {
+              "const": true
+            }
+          }
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "identifierScope",
+              "identifierValue"
+            ]
+          }
+        },
+        "scene_number": {
+          "$ref": "#/$defs/Label"
+        },
+        "omitted": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "last_live": {
+              "type": "string"
+            }
+          }
+        },
+        "revision": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "object",
+          "required": [
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/Label"
+            },
+            "to": {
+              "$ref": "#/$defs/Label"
+            }
+          }
+        },
+        "length": {
+          "type": "object",
+          "required": [
+            "eighths",
+            "by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "eighths": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Whole eighths of a page, never reduced: 11 is 1 3/8."
+            },
+            "by": {
+              "enum": [
+                "file",
+                "layout",
+                "lines"
+              ]
+            }
+          }
+        },
+        "word_count": {
+          "type": "object",
+          "required": [
+            "action",
+            "dialogue"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dialogue": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unit": {
+              "enum": [
+                "letters",
+                "mixed"
+              ],
+              "description": "There when the count is not all words: letters of a script written without spaces were counted one by one (5.12)"
+            }
+          }
+        },
+        "block_revisions": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        },
+        "heading": {
+          "type": "object",
+          "properties": {
+            "setting": {
+              "enum": [
+                "INT",
+                "EXT",
+                "INT/EXT"
+              ]
+            },
+            "place": {
+              "$ref": "#/$defs/Id"
+            },
+            "places": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "time": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Appearance"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Assumption": {
+      "type": "object",
+      "required": [
+        "name",
+        "subtype",
+        "statement",
+        "set_by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "subtype": {
+          "enum": [
+            "identity",
+            "relevance",
+            "membership",
+            "kind",
+            "pattern",
+            "essential"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        },
+        "elements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "set_by": {
+          "enum": [
+            "writer",
+            "pattern",
+            "default"
+          ]
+        }
+      }
+    },
+    "Name": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "used_by": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "scenes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Appearance": {
+      "type": "object",
+      "required": [
+        "element"
+      ],
+      "properties": {
+        "element": {
+          "$ref": "#/$defs/Id"
+        },
+        "by": {
+          "$ref": "#/$defs/By"
+        },
+        "presence": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "heard",
+                  "pictured"
+                ]
+              }
+            },
+            {
+              "const": [
+                "mentioned"
+              ]
+            }
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "location": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "worn_by": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "held_by": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "carried": {
+          "const": true
+        }
+      },
+      "if": {
+        "required": [
+          "presence"
+        ],
+        "properties": {
+          "presence": {
+            "const": [
+              "mentioned"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "variants"
+              ]
+            },
+            {
+              "required": [
+                "worn_by"
+              ]
+            },
+            {
+              "required": [
+                "held_by"
+              ]
+            },
+            {
+              "required": [
+                "location"
+              ]
+            },
+            {
+              "required": [
+                "carried"
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Print": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "Block": {
+      "type": "string",
+      "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+    },
+    "Citation": {
+      "type": "object",
+      "required": [
+        "scene",
+        "line"
+      ],
+      "additionalProperties": false,
+      "description": "5.3. A quote, or in an Atlas without quotes the span of its words.",
+      "properties": {
+        "scene": {
+          "$ref": "#/$defs/Id"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "unit": {
+          "enum": [
+            "letters",
+            "mixed"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "quote"
+          ]
+        },
+        {
+          "required": [
+            "words"
+          ]
+        }
+      ]
+    },
+    "Fact": {
+      "type": "object",
+      "required": [
+        "id",
+        "grade",
+        "by"
+      ],
+      "description": "5.2",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "grade": {
+          "enum": [
+            "stated",
+            "implied",
+            "declared",
+            "open"
+          ]
+        },
+        "cite": {
+          "$ref": "#/$defs/Citation"
+        },
+        "by": {
+          "$ref": "#/$defs/By"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "carried": {
+          "const": true
+        },
+        "of": {
+          "$ref": "#/$defs/Id"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "grade": {
+                "enum": [
+                  "stated",
+                  "implied"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cite"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "grade": {
+                "const": "implied"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "confirmed"
+            ],
+            "properties": {
+              "by": {
+                "not": {
+                  "const": "script"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "attribute"
+            ],
+            "properties": {
+              "attribute": {
+                "const": "condition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "By": {
+      "type": "string",
+      "pattern": "^(script|writer|envoy:.+)$"
+    },
+    "Change": {
+      "type": "object",
+      "required": [
+        "id",
+        "element",
+        "attribute",
+        "prior",
+        "result",
+        "at",
+        "origin",
+        "evidence"
+      ],
+      "description": "5.7",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "element": {
+          "$ref": "#/$defs/Id"
+        },
+        "attribute": {
+          "enum": [
+            "condition",
+            "worn_by",
+            "held_by",
+            "location"
+          ]
+        },
+        "prior": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "result": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin": {
+          "$ref": "#/$defs/Id"
+        },
+        "cause": {
+          "$ref": "#/$defs/Id",
+          "description": "An action or an event in the origin scene (5.7)"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Citation"
+        },
+        "verification": {
+          "$ref": "#/$defs/By"
+        },
+        "seal": {
+          "type": "object"
+        },
+        "carried": {
+          "const": true
+        }
+      }
+    },
+    "Variant": {
+      "type": "object",
+      "required": [
+        "id",
+        "condition",
+        "scenes"
+      ],
+      "additionalProperties": false,
+      "description": "5.11",
+      "dependentRequired": {
+        "from": [
+          "since"
+        ]
+      },
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "condition": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "from": {
+          "$ref": "#/$defs/Id"
+        },
+        "since": {
+          "$ref": "#/$defs/Id"
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "age": {
+          "type": "string"
+        }
+      }
+    },
+    "Binding": {
+      "type": "object",
+      "required": [
+        "element",
+        "namespace",
+        "asset"
+      ],
+      "description": "5.10",
+      "properties": {
+        "element": {
+          "$ref": "#/$defs/Id"
+        },
+        "namespace": {
+          "type": "string",
+          "pattern": "^x-"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "variant": {
+          "$ref": "#/$defs/Id"
+        },
+        "production": {
+          "type": "string"
+        },
+        "depicts_person": {
+          "type": "boolean"
+        },
+        "consent": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "if": {
+        "required": [
+          "depicts_person"
+        ],
+        "properties": {
+          "depicts_person": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "consent"
+        ]
+      }
+    }
+  },
+  "description": "The shape of an Atlas (SPEC.md 3.1 to 5.12). What a schema cannot check is in 12.1, and tools/check.py checks it."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "arclive-kit",
+  "version": "0.2.0-draft.1",
+  "description": "The ARCLIVE kit: the baseline issuer, and the same issuer as a web service.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "arclive-issue": "issuer/bin/arclive-issue.ts",
+    "arclive-score": "issuer/bin/arclive-score.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test issuer/test/*.test.ts service/*.test.ts demands/*.test.ts",
+    "check": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3"
+  }
+}

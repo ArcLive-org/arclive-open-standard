@@ -1,0 +1,274 @@
+{
+ "recipe": "sha256: + lowercase hex SHA-256 of the UTF-8 bytes of the RFC 8785 form of the scenes list, after each text has CRLF and lone CR turned to LF and is then put in Unicode NFC. Nothing else is changed. A lone surrogate is refused.",
+ "vectors": [
+  {
+   "name": "plain",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "Mara waits at the counter."
+      },
+      {
+       "kind": "character",
+       "text": "MARA"
+      },
+      {
+       "kind": "dialogue",
+       "text": "Soon."
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:63f1dac229c2d874790fa04d27edeaf1a6ed6b854387f102b3bbc872bc6656d7"
+  },
+  {
+   "name": "two scenes, in script order",
+   "scenes": [
+    {
+     "scene": "scene:0002",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "One."
+      }
+     ]
+    },
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "EXT. LOT - DAY"
+      },
+      {
+       "kind": "action",
+       "text": "Two."
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:07c59fa94ffd66dd36ca35c4249fc3dbeb536bcf0663fd0bca537a6050458c9c"
+  },
+  {
+   "name": "CRLF line ending",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "First line.\r\nSecond line."
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:9e79776dcfbe7b28645b281b4e4cca6d33e2f19fc516c819ffbc171ec4fb13bb"
+  },
+  {
+   "name": "lone CR line ending",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "First line.\rSecond line."
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:9e79776dcfbe7b28645b281b4e4cca6d33e2f19fc516c819ffbc171ec4fb13bb"
+  },
+  {
+   "name": "LF line ending",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "First line.\nSecond line."
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:9e79776dcfbe7b28645b281b4e4cca6d33e2f19fc516c819ffbc171ec4fb13bb"
+  },
+  {
+   "name": "decomposed accents",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "dialogue",
+       "text": "Cafe\u0301 Ame\u0301lie"
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:6bf335e780d2514efd506c78a347c10f58764b3c90949867865ee9f787395ba6"
+  },
+  {
+   "name": "composed accents",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "dialogue",
+       "text": "Caf\u00e9 Am\u00e9lie"
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:6bf335e780d2514efd506c78a347c10f58764b3c90949867865ee9f787395ba6"
+  },
+  {
+   "name": "Thai",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "\u0e20\u0e32\u0e22\u0e43\u0e19 \u0e23\u0e49\u0e32\u0e19\u0e01\u0e32\u0e41\u0e1f - \u0e01\u0e25\u0e32\u0e07\u0e04\u0e37\u0e19"
+      },
+      {
+       "kind": "dialogue",
+       "text": "\u0e19\u0e49\u0e33\u0e41\u0e02\u0e47\u0e07\u0e25\u0e30\u0e25\u0e32\u0e22\u0e41\u0e25\u0e49\u0e27"
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:eaa56b14fe37930986efde9f659a9e3b565bda75d1d482c60c4999eddb83d14f"
+  },
+  {
+   "name": "emoji and a letter outside the first plane",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "A phone shows \ud83d\udc4d\ud83c\udffd and \ud842\udfb7."
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:b7ff561c9f50ae7541040e9abd40bf57e29903a9a7309b658f4f2d7611e0d170"
+  },
+  {
+   "name": "quotes, a backslash and control characters",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "dialogue",
+       "text": "He said \"no\"\\ then\ttabbed\u0001\u001f\u007f\b\f / \u2028 end"
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:3f997f5c102b22a7a9893625594c0399ee8d58268980c98ce5903817d8672ce5"
+  },
+  {
+   "name": "spaces and capitals are kept",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "  Mara   WAITS. "
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:958d69bf97fc5a6fac74e3b5e3cf9aab62980a40758bfbff9295c53db31d2f2b"
+  },
+  {
+   "name": "full-width letters are not folded",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "\uff21\uff22 \ufb01n"
+      }
+     ]
+    }
+   ],
+   "hash": "sha256:90b5c58e7725ac2e4afef1bf4fb23682fa82b48ba4e6ace6f65737701214c6e8"
+  }
+ ],
+ "refused": [
+  {
+   "name": "a lone surrogate",
+   "scenes": [
+    {
+     "scene": "scene:0001",
+     "blocks": [
+      {
+       "kind": "heading",
+       "text": "INT. CORNER STORE - NIGHT"
+      },
+      {
+       "kind": "action",
+       "text": "broken \ud83d here"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

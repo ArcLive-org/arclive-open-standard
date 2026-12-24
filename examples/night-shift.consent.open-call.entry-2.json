@@ -1,0 +1,94 @@
+{
+  "arclive": "0.2.0",
+  "document": "claim",
+  "claim": "consent",
+  "issuer": "likeness.example",
+  "person": {
+    "ref": "person:7c1d",
+    "registry": "likeness.example",
+    "assurance": "verified",
+    "human_reviewed": true
+  },
+  "portrayal": {
+    "character": "el:mara",
+    "production": "night-shift-pilot",
+    "portrayal_type": "digital-replica",
+    "likeness": [
+      "visual",
+      "voice"
+    ]
+  },
+  "attesting": [
+    {
+      "role": "person",
+      "ref": "person:7c1d",
+      "signed_at": "2026-12-20T18:04:00Z"
+    }
+  ],
+  "representation": {
+    "type": "none"
+  },
+  "status": "active",
+  "id": "https://likeness.example/consent/k2",
+  "issued_at": "2026-12-22T09:10:00Z",
+  "entry": 2,
+  "about": {
+    "atlas": "urn:uuid:5f0c7a52-1d3e-4b8a-9c61-2a7e4d90b113",
+    "atlas_version": "4"
+  },
+  "brief": {
+    "id": "https://studio.example/briefs/ns-mara-02",
+    "hash": "sha256:ff4445f5142325a48078d96228c66554c7c6ec9a841b50038aca9bb42e303255"
+  },
+  "terms": {
+    "kind": "policy",
+    "id": "policy:7c1d",
+    "version": "4",
+    "mode": "open-call",
+    "categories": [
+      "streaming",
+      "social-promotion"
+    ]
+  },
+  "scope": {
+    "scenes": [
+      {
+        "scene": "scene:ep1-s01",
+        "status": "active",
+        "hash": "sha256:ce5bf0fe653b29e0e86e85888a89bd4344dc46ef5d5de59b2d34af8fd8e50a1e",
+        "changed": true
+      },
+      {
+        "scene": "scene:ep1-s03",
+        "status": "active",
+        "hash": "sha256:9ad2c70000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "usages": [
+      "streaming",
+      "social-promotion"
+    ],
+    "territory": "worldwide",
+    "term": "P2Y",
+    "name_credit": false
+  },
+  "consent_method": "confirm",
+  "instrument": {
+    "hash": "sha256:41ab77e0",
+    "meta_key": "https://likeness.example/instruments/k2"
+  },
+  "shown": {
+    "level": "category",
+    "pages_attached": false
+  },
+  "seal": {
+    "standard": "example/unsigned",
+    "id": "sha256:01bb",
+    "at": "2026-12-22T09:10:00Z",
+    "parent": "sha256:01aa"
+  },
+  "check": {
+    "result": "within",
+    "read": "pages"
+  }
+}

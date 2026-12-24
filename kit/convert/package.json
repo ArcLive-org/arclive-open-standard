@@ -1,0 +1,26 @@
+{
+  "name": "arclive-kit-convert",
+  "version": "0.2.0-draft.1",
+  "description": "The script converter for the ARCLIVE kit: a screenplay's PDF, Word or Final Draft file as Fountain text. Runs in Node and in a browser.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/convert.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "unpdf": "^1.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3"
+  }
+}

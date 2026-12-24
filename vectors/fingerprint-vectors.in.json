@@ -1,0 +1,496 @@
+{
+ "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "blocks": [
+  {
+   "name": "plain",
+   "kind": "action",
+   "text": "Mara opens the cooler and takes out the last carton.",
+   "note": "the base case"
+  },
+  {
+   "name": "white-space",
+   "kind": "action",
+   "text": "Mara  opens the\tcooler\r\nand takes out\u00a0the last carton. ",
+   "note": "tabs, a Windows line ending, a no-break space, a trailing space: same as plain"
+  },
+  {
+   "name": "punctuation-and-case",
+   "kind": "action",
+   "text": "MARA opens the cooler -- and takes out the last carton!",
+   "note": "capitals and punctuation: same as plain"
+  },
+  {
+   "name": "emphasis-marks",
+   "kind": "action",
+   "text": "Mara *opens* the cooler and takes out the _last_ carton.",
+   "note": "Fountain emphasis marks: same as plain"
+  },
+  {
+   "name": "spelling",
+   "kind": "action",
+   "text": "Mara opens the cooler and takes out the last cartoon.",
+   "note": "one letter added: differs from plain"
+  },
+  {
+   "name": "word-removed",
+   "kind": "action",
+   "text": "Mara opens the cooler and takes out the carton.",
+   "note": "one word removed: differs from plain"
+  },
+  {
+   "name": "kind",
+   "kind": "dialogue",
+   "text": "Mara opens the cooler and takes out the last carton.",
+   "note": "the same words as speech: differs from plain"
+  },
+  {
+   "name": "apostrophe-straight",
+   "kind": "dialogue",
+   "text": "Don't touch that.",
+   "note": ""
+  },
+  {
+   "name": "apostrophe-curly",
+   "kind": "dialogue",
+   "text": "Don\u2019t touch that.",
+   "note": "same as apostrophe-straight"
+  },
+  {
+   "name": "heading",
+   "kind": "heading",
+   "text": "INT. CORNER STORE - NIGHT",
+   "note": "a heading, given without its scene number"
+  },
+  {
+   "name": "heading-spaced",
+   "kind": "heading",
+   "text": "INT.  CORNER STORE \u2013 NIGHT",
+   "note": "an en dash and two spaces: same as heading"
+  },
+  {
+   "name": "numbers",
+   "kind": "dialogue",
+   "text": "It\u2019s $5,000, not 5000.",
+   "note": "digits are kept, and the comma parts them"
+  },
+  {
+   "name": "full-width",
+   "kind": "dialogue",
+   "text": "\uff11\uff12\uff13 \ufb01sh",
+   "note": "full-width digits and the fi ligature become 123 fish"
+  },
+  {
+   "name": "greek",
+   "kind": "dialogue",
+   "text": "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3",
+   "note": "a final sigma takes its final form"
+  },
+  {
+   "name": "german",
+   "kind": "dialogue",
+   "text": "Die Stra\u00dfe ist NASS.",
+   "note": ""
+  },
+  {
+   "name": "turkish",
+   "kind": "dialogue",
+   "text": "\u0130stanbul",
+   "note": "a capital dotted I becomes i and a combining dot"
+  },
+  {
+   "name": "thai",
+   "kind": "dialogue",
+   "text": "\u0e44\u0e1b\u0e01\u0e31\u0e19\u0e40\u0e16\u0e2d\u0e30 \u0e19\u0e49\u0e33\u0e2b\u0e21\u0e14\u0e41\u0e25\u0e49\u0e27",
+   "note": "Thai keeps its vowel and tone marks"
+  },
+  {
+   "name": "decomposed",
+   "kind": "dialogue",
+   "text": "Cafe\u0301 Ame\u0301lie",
+   "note": "an e with a separate accent: same as composed"
+  },
+  {
+   "name": "composed",
+   "kind": "dialogue",
+   "text": "Caf\u00e9 Am\u00e9lie",
+   "note": ""
+  },
+  {
+   "name": "only-punctuation",
+   "kind": "dialogue",
+   "text": "...?!",
+   "note": "no words at all"
+  },
+  {
+   "name": "empty",
+   "kind": "action",
+   "text": "",
+   "note": "an empty block of another kind: differs from only-punctuation"
+  }
+ ],
+ "scenes": [
+  {
+   "name": "scene",
+   "note": "six blocks",
+   "blocks": [
+    {
+     "kind": "heading",
+     "text": "INT. CORNER STORE - NIGHT"
+    },
+    {
+     "kind": "action",
+     "text": "Mara opens the cooler and takes out the last carton."
+    },
+    {
+     "kind": "character",
+     "text": "MARA"
+    },
+    {
+     "kind": "parenthetical",
+     "text": "(to herself)"
+    },
+    {
+     "kind": "dialogue",
+     "text": "Don't touch that."
+    },
+    {
+     "kind": "transition",
+     "text": "CUT TO:"
+    }
+   ]
+  },
+  {
+   "name": "scene-reformatted",
+   "note": "the same scene with other spacing, capitals and punctuation: same as scene",
+   "blocks": [
+    {
+     "kind": "heading",
+     "text": "INT. CORNER STORE \u2013 NIGHT"
+    },
+    {
+     "kind": "action",
+     "text": "Mara opens the cooler, and takes out the last carton."
+    },
+    {
+     "kind": "character",
+     "text": "Mara"
+    },
+    {
+     "kind": "parenthetical",
+     "text": "to herself"
+    },
+    {
+     "kind": "dialogue",
+     "text": "Don\u2019t touch that!"
+    },
+    {
+     "kind": "transition",
+     "text": "cut to"
+    }
+   ]
+  },
+  {
+   "name": "scene-trimmed",
+   "note": "one block removed: differs, and every block is one of the six",
+   "blocks": [
+    {
+     "kind": "heading",
+     "text": "INT. CORNER STORE - NIGHT"
+    },
+    {
+     "kind": "action",
+     "text": "Mara opens the cooler and takes out the last carton."
+    },
+    {
+     "kind": "character",
+     "text": "MARA"
+    },
+    {
+     "kind": "dialogue",
+     "text": "Don't touch that."
+    },
+    {
+     "kind": "transition",
+     "text": "CUT TO:"
+    }
+   ]
+  },
+  {
+   "name": "scene-reordered",
+   "note": "two blocks swapped: differs",
+   "blocks": [
+    {
+     "kind": "heading",
+     "text": "INT. CORNER STORE - NIGHT"
+    },
+    {
+     "kind": "character",
+     "text": "MARA"
+    },
+    {
+     "kind": "action",
+     "text": "Mara opens the cooler and takes out the last carton."
+    },
+    {
+     "kind": "parenthetical",
+     "text": "(to herself)"
+    },
+    {
+     "kind": "dialogue",
+     "text": "Don't touch that."
+    },
+    {
+     "kind": "transition",
+     "text": "CUT TO:"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  {
+   "name": "claim-without-seal",
+   "note": "the seal member is left out, keys are sorted, no white space",
+   "doc": {
+    "arclive": "0.2.0",
+    "document": "claim",
+    "id": "https://registry.example/consent/k1",
+    "claim": "consent",
+    "issuer": "registry.example",
+    "issued_at": "2026-12-20T18:05:00Z",
+    "entry": 1,
+    "about": {
+     "atlas": "arclive:night-shift",
+     "atlas_version": "3"
+    },
+    "person": {
+     "ref": "person:7c1d",
+     "registry": "registry.example",
+     "assurance": "verified",
+     "human_reviewed": true
+    },
+    "portrayal": {
+     "character": "arclive:night-shift/element/mara",
+     "production": "night-shift-pilot",
+     "portrayal_type": "digital-replica"
+    },
+    "scope": {
+     "scenes": [
+      {
+       "scene": "arclive:night-shift/scene/ep1-s01",
+       "status": "active",
+       "hash": "sha256:1b0f33",
+       "initialed_at": "2026-12-20T18:02:00Z"
+      },
+      {
+       "scene": "arclive:night-shift/scene/ep1-s03",
+       "status": "active",
+       "hash": "sha256:9ad2c7",
+       "initialed_at": "2026-12-20T18:03:00Z"
+      }
+     ],
+     "usages": [
+      "streaming",
+      "social-promotion"
+     ],
+     "territory": "worldwide",
+     "term": "P2Y"
+    },
+    "consent_method": "sign",
+    "instrument": {
+     "hash": "sha256:41ab77e0",
+     "meta_key": "https://registry.example/instruments/k1"
+    },
+    "attesting": [
+     {
+      "role": "person",
+      "ref": "person:7c1d",
+      "signed_at": "2026-12-20T18:04:00Z"
+     }
+    ],
+    "representation": {
+     "type": "none"
+    },
+    "status": "active",
+    "seal": {
+     "standard": "example/unsigned",
+     "id": "sha256:00aa",
+     "at": "2026-12-20T18:05:00Z"
+    }
+   }
+  },
+  {
+   "name": "key-order",
+   "note": "the same members in another order: same as claim-without-seal",
+   "doc": {
+    "seal": {
+     "standard": "example/unsigned",
+     "id": "sha256:00aa",
+     "at": "2026-12-20T18:05:00Z"
+    },
+    "status": "active",
+    "representation": {
+     "type": "none"
+    },
+    "attesting": [
+     {
+      "role": "person",
+      "ref": "person:7c1d",
+      "signed_at": "2026-12-20T18:04:00Z"
+     }
+    ],
+    "instrument": {
+     "hash": "sha256:41ab77e0",
+     "meta_key": "https://registry.example/instruments/k1"
+    },
+    "consent_method": "sign",
+    "scope": {
+     "scenes": [
+      {
+       "scene": "arclive:night-shift/scene/ep1-s01",
+       "status": "active",
+       "hash": "sha256:1b0f33",
+       "initialed_at": "2026-12-20T18:02:00Z"
+      },
+      {
+       "scene": "arclive:night-shift/scene/ep1-s03",
+       "status": "active",
+       "hash": "sha256:9ad2c7",
+       "initialed_at": "2026-12-20T18:03:00Z"
+      }
+     ],
+     "usages": [
+      "streaming",
+      "social-promotion"
+     ],
+     "territory": "worldwide",
+     "term": "P2Y"
+    },
+    "portrayal": {
+     "character": "arclive:night-shift/element/mara",
+     "production": "night-shift-pilot",
+     "portrayal_type": "digital-replica"
+    },
+    "person": {
+     "ref": "person:7c1d",
+     "registry": "registry.example",
+     "assurance": "verified",
+     "human_reviewed": true
+    },
+    "about": {
+     "atlas": "arclive:night-shift",
+     "atlas_version": "3"
+    },
+    "entry": 1,
+    "issued_at": "2026-12-20T18:05:00Z",
+    "issuer": "registry.example",
+    "claim": "consent",
+    "id": "https://registry.example/consent/k1",
+    "document": "claim",
+    "arclive": "0.2.0"
+   }
+  },
+  {
+   "name": "text-escapes",
+   "note": "a quote mark, a backslash, a line break, a tab and a Thai word inside a value",
+   "doc": {
+    "b": "say \"no\"\\ \n\t\u0e19\u0e49\u0e33",
+    "a": [
+     3,
+     true,
+     null,
+     {
+      "z": 1,
+      "A": 2,
+      "\u00e9": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "atlas-without-labels",
+   "note": "The same Atlas as the next case, with nothing added under a label.",
+   "doc": {
+    "document": "atlas",
+    "arclive": "0.2.0",
+    "id": "urn:uuid:0b5e6f4c-8d1a-4b6e-9c2f-3a7d1e5b9c40",
+    "version": "3",
+    "world": {
+     "elements": [
+      {
+       "id": "el:1b2c3d4e",
+       "kind": "thing",
+       "names": [
+        "gurney"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "atlas-with-labels",
+   "note": "Extensions at the top and on an element, a structure record, a detached block and a seal. The fingerprint is the one of the case before (3.4).",
+   "doc": {
+    "document": "atlas",
+    "arclive": "0.2.0",
+    "id": "urn:uuid:0b5e6f4c-8d1a-4b6e-9c2f-3a7d1e5b9c40",
+    "version": "3",
+    "world": {
+     "elements": [
+      {
+       "id": "el:1b2c3d4e",
+       "kind": "thing",
+       "names": [
+        "gurney"
+       ],
+       "extensions": {
+        "x-workshop": {
+         "written_against": {
+          "id": "urn:uuid:0b5e6f4c-8d1a-4b6e-9c2f-3a7d1e5b9c40",
+          "version": "3"
+         },
+         "size_cm": [
+          200,
+          70,
+          95
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "extensions": {
+     "x-workshop": {
+      "written_against": {
+       "id": "urn:uuid:0b5e6f4c-8d1a-4b6e-9c2f-3a7d1e5b9c40",
+       "version": "3"
+      },
+      "note": 1
+     }
+    },
+    "structures": [
+     {
+      "document": "structure",
+      "id": "urn:uuid:5f0c",
+      "marks": []
+     }
+    ],
+    "detached": [
+     {
+      "record": "fact:00aa11bb",
+      "namespace": "x-workshop",
+      "block": {
+       "written_against": {
+        "id": "urn:uuid:0b5e6f4c-8d1a-4b6e-9c2f-3a7d1e5b9c40",
+        "version": "2"
+       }
+      }
+     }
+    ],
+    "seal": {
+     "id": "sha256:00"
+    }
+   }
+  }
+ ]
+}

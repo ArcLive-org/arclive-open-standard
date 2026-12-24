@@ -1,0 +1,51 @@
+# Changelog
+
+The version of the specification is at the top of [`SPEC.md`](SPEC.md). The kit's rules have version numbers of their own, listed in [`kit/count/ASSUMPTIONS.md`](kit/count/ASSUMPTIONS.md).
+
+## 0.2.0 (draft), December 2026
+
+The first public version. It holds:
+
+### The story's own terms
+
+* An Atlas describes the world the script tells. It never names a department or a technique, and it never decides how a scene will be realized (1.3).
+* ARCLIVE is a strict story-side profile of OMC, with additions. The binding table is in 3.3, with OMC's own definitions. Three examples of another mapping are in Appendix B, and are no part of the standard.
+* Three layers: the story's world is in the Atlas, an implementer's published results travel beside it under a label, and how an implementer analyzes a story is never part of the standard (1.4).
+
+### The Atlas
+
+* Five documents: Atlas, structure record, proposal, brief and claim (3.1).
+* Nine kinds of element. An `action`, a `sound` or an `event` is listed only when it is essential or a person keeps it (5.1).
+* `essential` says that an element matters to the story, by a test of three parts, and `essential_by` says what gave the tag. It never carries a reason (5.1).
+* Kinds with members, groups with a count, and names that say who uses them and where (5.1).
+* How far an Atlas goes and what made each part: `work.depth`, `work.made` (3.5). What its issuer took for granted: `assumptions` (3.8).
+* Identifiers that are random, given once, and kept from draft to draft. `parent` names the Atlas a version started from, and `corrections` says what changed on purpose (3.2, 3.6, 3.7).
+* Fingerprints of a block, a scene and a document, keyed with a salt the writer keeps, with test vectors in two languages (3.4).
+* An Atlas can leave out every quote and still be checked by whoever holds the pages (5.3).
+
+### The world
+
+* Attributes are of three kinds: descriptions, conditions and uses (5.2). Conditions come from a published list, and are passing or lasting.
+* Told order and story order (5.5). A scene can say where it stands in story time (5.4).
+* Changes, each with the scene that causes it, and the action or the event when the Atlas lists one (5.7).
+* Variants: an element in one condition, derived by rule from its facts and changes (5.11).
+* Who is in a scene is given with how: in person, heard, pictured or only mentioned (5.6).
+* The state of the pages: locked scene numbers and pages, revision sets, omitted scenes that stay, and each scene's length and word counts (5.12).
+
+### Structure
+
+* Strands, structure profiles, structure marks and pulses, in a structure record apart from the world (6).
+
+### Consent and proof
+
+* A production's request is a **brief** (7.4). A person's terms are public or private by a stated rule (7.3), and a brief says how much it shows (7.4.1).
+* Consent is a claim of its own, held by a likeness registry (7.5). It is checked again when a covered scene changes (7.7).
+* Two rules that protect people hold for every Reader that draws from an Atlas (10).
+* An authorship claim is about a work, and a provenance record is about one draft (8.1).
+* Seal registries, their heads and their witnesses (2.2).
+
+### Tools
+
+* `tools/test_all.py` runs every test in this repository.
+* `tools/check.py`, `tools/parent_checks.py` and `tools/covered_scenes.py` make the checks of 12.1 and 7.7. `tools/atlas_omc.py` converts an Atlas to OMC-JSON and back.
+* The kit: a baseline issuer, the same issuer as a service, a script converter contributed by StoryFlow Labs, a first Atlas by rules with no model, and a sorted count, where a model sorts the names the rules found.

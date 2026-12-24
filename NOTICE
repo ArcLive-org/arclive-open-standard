@@ -1,0 +1,35 @@
+ARCLIVE
+
+Copyright 2026 Legacy Impact Futures Trust
+
+This repository contains the ARCLIVE open specification: a strict story-side
+profile of the MovieLabs Ontology for Media Creation (OMC), with additions for
+citations, drafts, consent and proof.
+
+The specification text (SPEC.md, the profiles and other documentation) is
+licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0). See LICENSE-CC-BY-4.0.txt, or
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+The schemas, examples and tools are licensed under the Apache License,
+Version 2.0. See the LICENSE file for terms. A copy of the license is
+available at http://www.apache.org/licenses/LICENSE-2.0
+
+The script converter in kit/convert was contributed by StoryFlow Labs, Inc.
+
+SPEC.md section 3.3 quotes definitions from OMC Part 2: Context, version 2.8,
+by Motion Picture Laboratories, Inc. (MovieLabs), under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).
+
+kit/count/src/wordnet-data.ts is made from WordNet 3.0, Copyright 2006 by
+Princeton University, under the WordNet 3.0 license, which is reproduced in
+that file.
+
+Each structure profile names its own steward. The StoryFlow Anchor Beats
+profile is stewarded by StoryFlow Labs, Inc.
+
+ARCLIVE is not endorsed by Motion Picture Laboratories, Inc. (MovieLabs),
+the C2PA, the Creator Assertions Working Group, or any other body named in
+the specification. "ARCLIVE" is a trademark of the Legacy Impact Futures
+Trust. "Metistry" and "Nexus Seal" are trademarks of their owner and are
+used descriptively.

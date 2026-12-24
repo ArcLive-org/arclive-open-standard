@@ -1,0 +1,26 @@
+{
+  "name": "arclive-kit-count",
+  "version": "0.2.0-draft.1",
+  "description": "The count and the rules for the ARCLIVE kit: a first reading of a screenplay's elements with no model, and the sorted count, which asks a model for one code for each name. Runs in Node and in a browser.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/reading.ts",
+    "./sorted": "./src/sorted.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "compromise": "^14.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3"
+  }
+}

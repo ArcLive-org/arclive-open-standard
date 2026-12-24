@@ -1,0 +1,22 @@
+E place bay "AMBULANCE BAY" heads=h1
+E place inside "AMBULANCE 12" heads=h2 in=amb
+E place locker "LOCKER ROOM" heads=h3
+E character c1 also="THEO VANCE" also="Theo"
+E character c2 also="MARA OKAFOR" also="Mara"
+E character patient "the patient"
+E vehicle amb "AMBULANCE 12"
+E clothing scrubs "blue scrubs" also="scrubs" also="the bloodied scrubs"
+E thing locket "silver locket" also="the locket"
+F c2 age val="thirties" at=2 q="MARA OKAFOR, thirties, in clean blue scrubs, checks the stretcher straps."
+F scrubs worn_by is=c2 at=2 q="MARA OKAFOR, thirties, in clean blue scrubs, checks the stretcher straps."
+P c1 at=3 how=heard
+F locket held_by is=c2 at=5 q="Mara pulls a silver locket from her pocket and kisses it."
+F c1 age val="fifties" at=7 q="THEO VANCE, fifties, jumps from the cab."
+F patient condition is=injured at=9 q="Male, forty, chest wound."
+P patient at=12
+C scrubs condition to=bloodstained at=12 q="Her scrubs are red to the elbow."
+C locket held_by to=none at=15 q="The locket slips from her pocket and skids under the stretcher."
+C locket location to=amb at=15 q="The locket slips from her pocket and skids under the stretcher."
+C scrubs worn_by to=none at=17 q="Mara peels off the bloodied scrubs and drops them in the bin."
+C locket held_by to=c1 at=18 q="Theo holds out the silver locket."
+C locket held_by to=c2 at=21 q="Mara takes it and closes her fist around it."

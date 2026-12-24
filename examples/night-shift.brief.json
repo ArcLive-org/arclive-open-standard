@@ -1,0 +1,41 @@
+{
+  "arclive": "0.2.0",
+  "document": "brief",
+  "id": "https://studio.example/briefs/ns-mara-01",
+  "production": "night-shift-pilot",
+  "by": "studio.example",
+  "created_at": "2026-12-19T17:00:00Z",
+  "about": {
+    "atlas": "urn:uuid:5f0c7a52-1d3e-4b8a-9c61-2a7e4d90b113",
+    "atlas_version": "3"
+  },
+  "character": "el:mara",
+  "portrayal_type": "digital-replica",
+  "scenes": [
+    "scene:ep1-s01",
+    "scene:ep1-s03"
+  ],
+  "usages": [
+    "streaming",
+    "social-promotion"
+  ],
+  "territory": "worldwide",
+  "term": "P2Y",
+  "pages": {
+    "hash": "sha256:a1806e1608a3d68355797c4c58fe90cb0d292062610c76077c6cbc4695ff39b2",
+    "meta_key": "https://studio.example/briefs/ns-mara-01/pages"
+  },
+  "registry": "likeness.example",
+  "person": "person:7c1d",
+  "likeness": [
+    "visual",
+    "voice"
+  ],
+  "discloses": "pages",
+  "name_credit": false,
+  "undertaking": {
+    "by": "studio.example",
+    "at": "2026-12-19T17:00:00Z"
+  },
+  "mode": "ask-first"
+}
