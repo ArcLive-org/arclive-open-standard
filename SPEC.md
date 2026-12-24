@@ -906,7 +906,7 @@ A scene's `elements` lists who and what is in the scene. An entry holds identifi
                 { "element": "el:rosalind", "presence": ["mentioned"] } ] }
 ```
 
-**Heard and pictured.** A character who is heard and not seen is in the scene: a voice on a telephone, a radio or a speaker, or from another room. `presence` is `["heard"]`. A character who is seen only in a picture or on a screen is in the scene, and `presence` is `["pictured"]`. Both matter to a likeness: a voice is a likeness, and so is a face in a photograph.
+**Heard and pictured.** A character who is heard and not seen is in the scene: a voice on a telephone, a radio or a speaker, or from another room. `presence` is `["heard"]`. A character who is seen only in a picture or on a screen is in the scene, and `presence` is `["pictured"]`. Both matter to a likeness: a voice is a likeness, and so is a face in a photograph. A thing that is seen only in a picture or on a screen is `pictured` too.
 
 **Intercut.** A scene may cut between two places, as a telephone call shown at both ends. A character seen at the far end is there in person, and the entry's `location` names the place the character is in. A character who is only heard has `presence` `["heard"]` and no `location`.
 
@@ -917,7 +917,7 @@ A scene's `elements` lists who and what is in the scene. An entry holds identifi
 
 A look is read from the scene's entries. It is not a variant, it has no identifier and it is not stored on the character. It lists what the script puts on or in the hands of the character, and never claims to be a whole outfit (5.1). Two scenes show a character in the same look when both parts are the same.
 
-**Clothes.** **[review]** A script seldom says when clothes come off. What the script puts on a character stays on until the script says it is off. New clothing alone does not end the clothing before it: a character in gloves who puts on a coat is in gloves and a coat. New clothing that plainly replaces the old does, and counts as the script saying so: a character in a raincoat who is "now in a tuxedo" is no longer in the raincoat. An issuer records the end as a change of `worn_by` to `none` (5.7), and cites the line that says it.
+**Clothes.** **[review]** A script seldom says when clothes come off. What the script puts on a character stays on until the script says it is off. New clothing alone does not end the clothing before it: a character in gloves who puts on a coat is in gloves and a coat. New clothing that plainly replaces the old does, and counts as the script saying so: a character in a raincoat who is "now in a tuxedo" is no longer in the raincoat. An issuer records the end as a change of `worn_by` to `none` (5.7), and cites the line that says it. Clothing that a line replaces is in that scene only when a line of the scene shows it.
 
 **Read, or carried.** Clothing that is carried forward into a scene whose lines do not show it is marked `carried: true` in that scene's entry. A reader of the Atlas can then tell what was read from the scene from what was assumed. `carried` appears only on an entry that has `worn_by`, and is never `false`: an entry without it was read from the scene.
 

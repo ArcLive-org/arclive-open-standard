@@ -30,6 +30,7 @@ interface Thing {
     same: string[];
     in?: string;
     was?: string;
+    count?: number;
 }
 
 const SPEAKER = /^c\d+$/, KNOWN = /^k\d+$/, HEAD = /^h\d+$/;
@@ -84,6 +85,7 @@ export class SectionReading {
                 for (const h of l.heads) if (HEAD.test(h) && !this.headsUsed.has(h)) (t.heads.push(h), this.headsUsed.add(h));
                 for (const c of l.same) if (!t.same.includes(c)) t.same.push(c);
                 if (l.in !== undefined && t.in === undefined) t.in = handleOf(l.in);
+                if (l.count !== undefined && t.count === undefined) t.count = l.count;
                 if (l.was !== undefined && t.was === undefined && !KNOWN.test(l.was)) t.was = l.was;
                 continue;
             }
@@ -104,7 +106,7 @@ export class SectionReading {
     /** The joined answer for the whole script: every E line first, then the other lines in page order. */
     answer(): string {
         const e = (kind: string, handle: string, t: Thing): string =>
-            writePassLine({ n: 0, type: 'E', raw: '', word: kind, handle, ...(t.name !== undefined ? { name: t.name } : {}), also: t.also, heads: t.heads, same: t.same, ...(t.in !== undefined ? { in: t.in } : {}), ...(t.was !== undefined ? { was: t.was } : {}) });
+            writePassLine({ n: 0, type: 'E', raw: '', word: kind, handle, ...(t.name !== undefined ? { name: t.name } : {}), also: t.also, heads: t.heads, same: t.same, ...(t.in !== undefined ? { in: t.in } : {}), ...(t.was !== undefined ? { was: t.was } : {}), ...(t.count !== undefined ? { count: t.count } : {}) });
         const out = [
             ...[...this.speakers].filter(([, t]) => t.also.length || t.same.length || t.was !== undefined).map(([c, t]) => e('character', c, t)),
             ...this.things.map((t, i) => e(t.kind, `e${i + 1}`, t)),

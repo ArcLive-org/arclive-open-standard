@@ -9,6 +9,8 @@ import type { ScriptBlock } from './blocks.ts';
 export const ATLAS_ATTRIBUTES_VERSION = '0.4';
 export const DESCRIPTION_ATTRIBUTES = ['age', 'appearance', 'mark', 'occupation', 'relation'] as const;
 export const WORLD_ATTRIBUTES = ['period', 'country'] as const;
+/** What a reading writes on a person who is in new clothes: every piece worn before is off. No attribute of an Atlas. */
+export const OUTFIT = 'outfit';
 export const USE_ATTRIBUTES = ['worn_by', 'held_by', 'location'] as const;
 export const ELEMENT_ATTRIBUTES = [...DESCRIPTION_ATTRIBUTES, ...USE_ATTRIBUTES, 'condition'] as const;
 export const CONDITIONS = [
@@ -247,7 +249,7 @@ and apostrophes as you copy, and write a double quote inside a string as \\".
 -----------------------------------------------------------------------------------------
 E LINES: THE ELEMENTS. Write these first.
 
-E <kind> <handle> "<name>" also="<another name>" heads=<h,h> same=<c,c> in=<handle> was=<k>
+E <kind> <handle> "<name>" also="<another name>" heads=<h,h> same=<c,c> in=<handle> was=<k> count=<n>
 
 <kind> is one of: character | group | place | thing | furnishing | greenery | clothing | vehicle
 <handle> is a short label you choose (letters and digits, no spaces), unique in your answer.
@@ -277,12 +279,15 @@ character line for a c handle only to add something: also= for another name the 
 lines use for that person, same= when two cues are one person (same=c9), or was=. In that
 case use the c handle and leave out the name:  E character c4 also="Henderson" same=c9
 Write a full line, with a handle of your own, for a person who is on the pages and never
-speaks.
+speaks. An animal, or any other being, that the story treats as somebody is a character
+too: it has a name, or it acts and is answered like a person. Any other animal is a thing.
 
 WHAT IS LISTED. If the pages make it part of the story's world, it is an element and gets an
 E line, whether or not anybody touches it and whether or not it matters: the people who walk
 past, a lamp in the corner, a row of trees. Leave out only a turn of phrase, a feeling, a
-camera direction, and a part of a body that is still on the body. An action, a sound or
+camera direction, and a part of a body that is still on the body. Somebody or something
+seen only in a photograph, a painting or on a screen is listed too, and gets a P line with
+how=pictured. An action, a sound or
 something that happens gets no E line.
 
 THINGS, CLOTHING, VEHICLES, GROUPS. A thing is anything a person can hold, use or run into.
@@ -293,6 +298,8 @@ clothing element of its own. List only clothing the pages name: never fill in th
 an outfit. A part of a body that has been taken from the body is a thing, even when someone
 wears it. One thing is one element for the whole script, whatever happens to it and whoever
 has it: a dress that gets torn and is then worn by someone else is ONE clothing element.
+A group is several people together. When the pages give its number, write it as count=, in
+digits (six deckhands: count=6). When they do not, leave count= out.
 
 -----------------------------------------------------------------------------------------
 WHAT YOU RECORD ABOUT AN ELEMENT IS ONE OF THREE KINDS.
@@ -310,6 +317,9 @@ Write these lines in the order their paragraphs stand on the pages.
 
 F = it IS so when the pages first show or state it. C = at this paragraph it BECOMES
 different. Only what the pages say: if they do not say it, no line.
+When the paragraph shows it happening, write C, even when this is the first line that names
+the thing: "Ines cuts the mooring rope" is C <rope> condition to=torn. F is for what was
+already so when the pages first show the thing: "a frayed, cut rope hangs from the pier".
 Record a fact once, at the first paragraph that states it.
 
 DESCRIPTIONS (F lines only):
@@ -335,6 +345,12 @@ C <handle> held_by to=<character handle> at=<n> q="..."     to=${NONE} when it i
 C <handle> location to=<handle> at=<n> q="..."
 When a thing changes hands, that is one C line on the thing. When a person changes
 clothes, that is a C line on each clothing element that goes on or comes off.
+The program keeps clothing on a person from scene to scene until a line ends it. A coat put
+on over a sweater ends nothing. When the pages show a person in different clothes, in place
+of what they had on before ("now in a tuxedo", "changed into her uniform", a new outfit on
+another day), write one line on the PERSON, and the program ends everything worn before:
+C <character handle> outfit to=new at=<n> q="..."
+Then write the new clothes as usual, with worn_by.
 
 CONDITIONS. The choices, and nothing else:
   dirty         soiled, muddy, stained (not blood)
@@ -404,7 +420,7 @@ P <handle> at=<n>   the element is THERE in paragraph n's scene, seen in person,
                     of the person is named: "Sam's thumb presses the button").
 P <handle> at=<n> how=heard      a person is heard in that scene and not seen: a voice on
                     a phone, a radio or a speaker, or from another room.
-P <handle> at=<n> how=pictured   a person is seen in that scene only in a picture or on a
+P <handle> at=<n> how=pictured   a person or a thing is seen in that scene only in a picture or on a
                     screen: a photograph, a recording, a video call, a face in an app.
 X <handle> at=<n>   a name of the element stands in action paragraph n and the element is
                     not seen or heard there at all: a memory, something only imagined or
@@ -435,6 +451,12 @@ I w1 condition is=wet at=118 q="Mara wades into the river up to her chest."
 C w1 worn_by to=c3 at=140 q="Dev pulls on Mara's parka and steps out into the snow."
 C c1 condition to=injured at=141 q="Mara limps to the window, one hand pressed to her ribs."
 T 31 before=1 at=260 q="FLASHBACK: TEN YEARS EARLIER"
+E character x2 "PEPPER" also="the terrier"
+E group g1 "the deckhands" count=6
+C r1 condition to=torn at=171 q="Ines cuts the mooring rope with one stroke."
+C c3 outfit to=new at=180 q="Dev, now in a tuxedo, waits under the arch."
+F w2 worn_by is=c3 at=180 q="Dev, now in a tuxedo, waits under the arch."
+P x5 at=192 how=pictured
 
 NO QUOTA. A script that states little gets few lines, and that is a finding. But do not
 stop early: read every scene to the last one, and give the last third of the script the
@@ -579,6 +601,8 @@ export interface PassLine {
     kindOf?: boolean;
     perScene?: boolean;
     memberOf?: string[];
+    /** E only, on a group: how many, where the pages give a number */
+    count?: number;
     essential?: 'rules' | 'person' | 'model' | 'no';
     at?: number;
     q?: string;
@@ -671,6 +695,13 @@ export function readPassLines(answer: string): PassLine[] {
                 rec.kindOf = v === 'yes';
             else if (key === 'one_per_scene')
                 rec.perScene = v === 'yes';
+            else if (key === 'count') {
+                const n = Number(v);
+                if (Number.isInteger(n) && n > 0)
+                    rec.count = n;
+                else
+                    rec.malformed = `count=${v} is not a number`;
+            }
             else if (key === 'member_of')
                 rec.memberOf = v.split(',').map((s) => s.trim()).filter(Boolean);
             else if (key === 'essential') {
@@ -714,6 +745,8 @@ export function writePassLine(l: PassLine): string {
         out.push('is_kind=yes');
     if (l.perScene)
         out.push('one_per_scene=yes');
+    if (l.count !== undefined)
+        out.push(`count=${l.count}`);
     if (l.memberOf?.length)
         out.push(`member_of=${l.memberOf.join(',')}`);
     if (l.essential)

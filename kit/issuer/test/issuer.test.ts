@@ -610,6 +610,32 @@ test('clothing ends only when the script says so (5.6)', () => {
   assert.deepEqual(swap.atlas.world.changes.map((c) => [nameOf(swap.atlas, c.element), c.attribute, c.result]), [['raincoat', 'worn_by', 'none']]);
 });
 
+test('a new outfit ends everything worn before it, and nothing put on in the same line (5.6)', () => {
+  const page = 'INT. SHED - DAY\n\nOdette, in a raincoat and gloves, waits.\n\nINT. HALL - NIGHT\n\nOdette, now in a tuxedo, bows.\n\nINT. CAR - NIGHT\n\nOdette drives. The raincoat is on the seat.\n';
+  const made = issueOf(page, [
+    'E place p1 "SHED" heads=h1', 'E place p2 "HALL" heads=h2', 'E place p3 "CAR" heads=h3', 'E character od "Odette"', 'E clothing rc "raincoat"', 'E clothing gl "gloves"', 'E clothing tx "tuxedo"',
+    'F rc worn_by is=od at=2 q="Odette, in a raincoat and gloves, waits."', 'F gl worn_by is=od at=2 q="Odette, in a raincoat and gloves, waits."',
+    'C od outfit to=new at=4 q="Odette, now in a tuxedo, bows."', 'F tx worn_by is=od at=4 q="Odette, now in a tuxedo, bows."'].join('\n'));
+  assert.deepEqual([made.report.guard, made.report.unsure.leftOut], [[], []]);
+  assert.deepEqual([1, 2, 3].map((n) => inScene(made.atlas, n).sort()), [['Odette', 'SHED', 'gloves', 'raincoat'], ['HALL', 'Odette', 'tuxedo'], ['CAR', 'Odette', 'raincoat', 'tuxedo']]);
+  assert.equal(entry(made.atlas, 3, 'raincoat')?.worn_by, undefined);
+  assert.deepEqual(made.atlas.world.changes.map((c) => [nameOf(made.atlas, c.element), c.attribute, c.result]).sort(), [['gloves', 'worn_by', 'none'], ['raincoat', 'worn_by', 'none']]);
+  // the next version of the same pages says the same
+  const next = issueOf(page, '', { parent: made.atlas, key: made.key });
+  assert.deepEqual([next.report.guard, next.atlas.world.scenes.map((s) => s.elements), next.atlas.world.changes], [[], made.atlas.world.scenes.map((s) => s.elements), made.atlas.world.changes]);
+});
+
+test("a group's number is kept when the pages give it, and a thing can be pictured (5.1, 5.6)", () => {
+  const page = 'EXT. PIER - DAY\n\nSix deckhands wait by the mooring rope. Gulls.\n\nINT. OFFICE - DAY\n\nA photograph of the lighthouse.\n';
+  const made = issueOf(page, ['E place p1 "PIER" heads=h1', 'E place p2 "OFFICE" heads=h2', 'E group g1 "deckhands" count=6', 'E group g2 "Gulls" count=9', 'E thing li "the lighthouse"', 'P li at=4 how=pictured'].join('\n'));
+  const of = (name: string) => made.atlas.world.elements.find((e) => e.names[0] === name);
+  assert.deepEqual([of('deckhands')?.count, of('Gulls')?.count, made.report.guard], [6, undefined, []]);
+  assert.deepEqual(made.report.unsure.leftOut.length, 1);
+  assert.deepEqual(entry(made.atlas, 2, 'the lighthouse')?.presence, ['pictured']);
+  const next = issueOf(page, '', { parent: made.atlas, key: made.key });
+  assert.equal(next.atlas.world.elements.find((e) => e.names[0] === 'deckhands')?.count, 6);
+});
+
 test('the report names what was renamed, and ages stated in different words', () => {
   const one = issueOf('INT. SHED - DAY\n\nPELL, forty, waits.\n\nPELL\nWell?\n', 'E place p1 "SHED" heads=h1\nF c1 age val="forty" at=2 q="PELL, forty, waits."');
   assert.deepEqual([one.report.unsure.renamed, one.report.unsure.ages], [[], []]);

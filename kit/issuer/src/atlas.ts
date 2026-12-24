@@ -5,7 +5,7 @@
 // the pages, by a second route.
 
 import { randomBytes, randomUUID } from 'node:crypto';
-import { ATLAS_ATTRIBUTES_VERSION, BLOOD_ON, CONDITIONS, DESCRIPTION_ATTRIBUTES, ELEMENT_ATTRIBUTES, NONE, PASSING_CONDITIONS, PASS_KINDS, PERSON_CONDITIONS, PRESENCE, REPLACES, UNSTATED, USE_ATTRIBUTES, WORLD_ATTRIBUTES, WORLD_NAME, kindNow, knownElements, namesNobody, readPages, readPassLines, subtypeOf, writePassLine, type CharacterSeed, type Condition, type KnownElement, type PassLine, type PriorWorld, type ThingSubtype, } from './pass.ts';
+import { ATLAS_ATTRIBUTES_VERSION, BLOOD_ON, CONDITIONS, DESCRIPTION_ATTRIBUTES, ELEMENT_ATTRIBUTES, NONE, OUTFIT, PASSING_CONDITIONS, PASS_KINDS, PERSON_CONDITIONS, PRESENCE, REPLACES, UNSTATED, USE_ATTRIBUTES, WORLD_ATTRIBUTES, WORLD_NAME, kindNow, knownElements, namesNobody, readPages, readPassLines, subtypeOf, writePassLine, type CharacterSeed, type Condition, type KnownElement, type PassLine, type PriorWorld, type ThingSubtype, } from './pass.ts';
 import type { ScriptBlock, PagesState } from './blocks.ts';
 import { FINGERPRINT_RECIPE, blockKindOf, blockPrint, documentPrint, scenePrint, wordsOf } from './hash.ts';
 import { countUnits, type UnitKind } from './units.ts';
@@ -82,6 +82,8 @@ export interface AtlasElement {
     is_kind?: true;
     /** the group or the kinds it is one of */
     member_of?: string[];
+    /** how many are in a group, where the pages give a number */
+    count?: number;
     /** a different person in each scene */
     one_per_scene?: true;
     /** who recorded it, where that was the writer and not a reading (5.1) */
@@ -137,6 +139,7 @@ export interface AtlasScene {
     word_count?: { action: number; dialogue: number; unit?: UnitKind };
     block_revisions?: Array<string | null>;
 }
+const NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 /** What a heading adds to a vehicle's name to say what it is doing, as wordsOf() writes it. */
 const IN_MOTION = /(?<=\S)(?: (?:moving|driving|traveling|travelling|parked|stationary))+$/;
 export interface AtlasChange {
@@ -302,6 +305,8 @@ interface Working {
     el: AtlasElement;
     condition: string[];
     worn_by?: string;
+    /** the paragraph that last put it on or took it off */
+    wornAt?: number;
     held_by?: string;
     location?: string;
     lastCondition?: string;
@@ -833,6 +838,14 @@ export function exportAtlas(input: ExportInput): ExportResult {
                 byHandle.set(k.handle, el);
         }
     }
+    // a number is kept only when a paragraph that names the group gives it, in digits or in words
+    const saysNumber = (n: number, names: readonly string[]): boolean => {
+        const as = [String(n), NUMBER_WORDS[n], ...(n === 12 ? ['dozen'] : n === 2 ? ['pair', 'couple', 'both'] : n === 3 ? ['trio'] : [])].filter(Boolean);
+        return blocks.some((b) => {
+            const text = ` ${wordsOf(b.text)} `;
+            return names.some((x) => text.includes(` ${wordsOf(x)} `)) && as.some((w) => text.includes(` ${w} `));
+        });
+    };
     // what an element is beside its kind: from this reading, or kept from the version before
     for (const el of elements) {
         const mine = marked.filter((m) => m.el === el).map((m) => m.line);
@@ -844,6 +857,13 @@ export function exportAtlas(input: ExportInput): ExportResult {
         }
         if (mine.some((l) => l.kindOf) || before?.is_kind)
             el.is_kind = true;
+        const many = el.kind === 'group' ? mine.find((l) => l.count !== undefined) : undefined;
+        if (many && saysNumber(many.count as number, el.names))
+            el.count = many.count;
+        else if (many)
+            drop(many, `no paragraph that names "${el.names[0]}" gives the number ${many.count}`);
+        else if (before?.count && el.kind === 'group')
+            el.count = before.count;
         if (mine.some((l) => l.perScene) || before?.one_per_scene)
             el.one_per_scene = true;
         // a name the writer added is the writer's record, in this version and every later one (3.6, rule 5)
@@ -997,8 +1017,8 @@ export function exportAtlas(input: ExportInput): ExportResult {
             drop(l, UNCHANGED);
             continue;
         }
-        if (l.how && (!(PRESENCE as readonly string[]).includes(l.how) || (el.kind !== 'character' && el.kind !== 'group'))) {
-            drop(l, (PRESENCE as readonly string[]).includes(l.how) ? 'only a person is heard or pictured' : `how=${l.how} is not heard or pictured`);
+        if (l.how && (!(PRESENCE as readonly string[]).includes(l.how) || (l.how === 'heard' && el.kind !== 'character' && el.kind !== 'group') || el.kind === 'place')) {
+            drop(l, (PRESENCE as readonly string[]).includes(l.how) ? 'a place is not heard or pictured, and only a person is heard' : `how=${l.how} is not heard or pictured`);
             continue;
         }
         if (l.how) {
@@ -1219,6 +1239,8 @@ export function exportAtlas(input: ExportInput): ExportResult {
         record: string;
         isFact: boolean;
     }>>());
+    /** clothing a new outfit took the place of, in a scene no line of which shows it: it is not in that scene (5.6) */
+    const replaced = starts.map(() => new Set<string>());
     const usesIn = starts.map(() => new Map<string, Array<{
         attr: Use;
         at: number;
@@ -1266,6 +1288,23 @@ export function exportAtlas(input: ExportInput): ExportResult {
             if (fact && (fact.grade === 'declared' || fact.by === 'writer' || (!ofWorld && !(ELEMENT_ATTRIBUTES as readonly string[]).includes(attribute)))) {
                 const el = ofWorld ? (world ?? (world = addWorld())) : (byHandle.get(l.handle as string) as AtlasElement);
                 el.facts.push({ ...fact, cite: { ...fact.cite, scene: sceneIds[k], line: lineOfBlock[at] } });
+                continue;
+            }
+            if (attribute === OUTFIT) {
+                const who = l.handle ? byHandle.get(l.handle) : undefined;
+                if (l.type !== 'C' || l.to !== 'new' || !who || (who.kind !== 'character' && who.kind !== 'group')) {
+                    drop(l, 'a new outfit is a line of the form C <character> outfit to=new');
+                    continue;
+                }
+                // every piece worn until now comes off here, each by a change of its own that cites this line
+                const off = [...work].filter(([, x]) => x.el.kind === 'clothing' && x.worn_by === who.id && x.wornAt !== at);
+                for (const [id] of off) {
+                    byHandle.set(id, work.get(id)!.el);
+                    if (!isIn(k, id)) replaced[k].add(id);
+                }
+                byScene[k].splice(byScene[k].findIndex((x) => x.l === l) + 1, 0, ...off.map(([id]) => ({ l: { ...l, handle: id, word: 'worn_by', to: NONE }, at })));
+                putIn(who);
+                tally.kept++;
                 continue;
             }
             if (ofWorld) {
@@ -1468,6 +1507,9 @@ export function exportAtlas(input: ExportInput): ExportResult {
                 changes.push({ id, element: el.id, attribute, prior: before ?? UNSTATED, result: value, at: momentOf[k], origin: sceneIds[k], ...causeOf(change), evidence: cite(at, quote), verification: 'script' });
             }
             w[attr] = value;
+            if (attr === 'worn_by') w.wornAt = at;
+            // a change kept from the version before: the clothing is in this scene only when that version had it there
+            if (carried && attr === 'worn_by' && value === NONE && !plan.parentScene[k]?.elements.some((x) => x.element === el.id)) replaced[k].add(el.id);
             // new clothing does not end the clothing before it: the script says when clothing comes off (5.6)
             if (attr === 'held_by') {
                 if (value !== NONE)
@@ -1476,14 +1518,14 @@ export function exportAtlas(input: ExportInput): ExportResult {
             else if (value !== NONE)
                 w.held_by = undefined;
             push(usesIn[k], el.id, { attr, at, value });
-            putIn(el);
+            if (!replaced[k].has(el.id) || value !== NONE) putIn(el);
             if (other && attr !== 'location')
                 putIn(other);
             tally.kept++;
         }
         for (const [id, w] of work) {
             const before = enter[k].get(id)?.worn_by;
-            const wearers = new Set([...(before ? [before] : []), ...(usesIn[k].get(id) ?? []).filter((u) => u.attr === 'worn_by').map((u) => u.value)]);
+            const wearers = new Set([...(before && !replaced[k].has(id) ? [before] : []), ...(usesIn[k].get(id) ?? []).filter((u) => u.attr === 'worn_by').map((u) => u.value)]);
             for (const who of wearers) {
                 if (who !== NONE && inPerson[k].has(who) && !isIn(k, id)) {
                     there(k, id, firstAt.get(`${k}|${who}`) ?? starts[k], 'presentByUse');
@@ -1599,7 +1641,7 @@ export function exportAtlas(input: ExportInput): ExportResult {
         const before = enter[k].get(id);
         const seq: Record<Use, string[]> = { worn_by: [], held_by: [], location: [] };
         for (const a of USE_ATTRIBUTES) {
-            const v = before?.[a];
+            const v = a === 'worn_by' && replaced[k].has(id) ? undefined : before?.[a];
             if (v)
                 seq[a].push(v);
         }

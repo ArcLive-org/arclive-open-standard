@@ -119,7 +119,7 @@ export function mergeReadings(blocks: readonly ScriptBlock[], answers: readonly 
             const have = new Set(namesOf(a));
             const also = [...a.also, ...[b.name, ...b.also].filter((n): n is string => !!n && !have.has(wordsOf(n)) && !heldElsewhere(n, a.handle as string) && (have.add(wordsOf(n)), true))];
             const heads = [...a.heads, ...b.heads.filter((h) => !headsTaken.has(h) && (headsTaken.add(h), true))];
-            elements.push({ ...a, name: a.name, also, heads, same: [...new Set([...a.same, ...b.same])], in: a.in ?? b.in, was: a.was ?? b.was });
+            elements.push({ ...a, name: a.name, also, heads, same: [...new Set([...a.same, ...b.same])], in: a.in ?? b.in, was: a.was ?? b.was, count: a.count ?? b.count });
         }
         for (const b of moved.filter((l) => l.type === 'E' && !eA.some((a) => a.handle === l.handle))) {
             if (own(b))
