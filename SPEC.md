@@ -1170,14 +1170,27 @@ A synthetic performer is not a portrayal and needs no consent. Its binding has `
 
 ### 7.1 Persons
 
-A **person** is a real human who may be portrayed, voiced or credited. ARCLIVE does not store a person's identity record. It stores a reference to one held by a likeness registry.
+A **person** is a real human who may be portrayed, voiced or credited. ARCLIVE does not store a person's identity record. It stores a reference to the service that holds one: a likeness registry, or a **person-checking service**, which checks people and need not license anyone's likeness.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `ref` | Yes | The registry's identifier for the person |
-| `registry` | Yes | Which registry holds the record |
-| `assurance` | Yes | How the person is known: `self`, `reviewed`, `verified` or `attested` (7.6) |
+| `ref` | Yes | That service's identifier for the person |
+| `registry` | Yes | Which likeness registry or person-checking service holds the record |
+| `assurance` | Yes | How the person is known: one of the four words below |
 | `human_reviewed` | Yes | Whether a human reviewed the registration |
+
+| `assurance` | Meaning |
+|---|---|
+| `self` | The person said so. Nobody checked |
+| `reviewed` | A person at the service that holds the record looked at evidence that this is a real, present person |
+| `verified` | The person's legal identity was checked, by the service that holds the record or by a service it names |
+| `attested` | An advocate vouches for the person, and the service that holds the record did not check the person itself (7.6) |
+
+**Each word says what was done, and nothing more.** `reviewed` does not say that a legal name was confirmed. `verified` does not say that anyone at the service looked at the person. The words are not steps on a ladder, and a Reader MUST NOT treat one as including another.
+
+A service MUST NOT write `verified` when no legal identity was checked. When `assurance` is `reviewed`, `human_reviewed` MUST be `true`. A service that relies on another to check legal identity MUST publish which one it uses.
+
+A person-checking service SHOULD give each service that asks a different `ref` for the same person, so that two of them cannot match their records.
 
 The verification method MUST NOT appear in a claim.
 
@@ -1331,7 +1344,7 @@ Every consent claim MUST record the evidence its likeness registry holds:
 2. **What the person was shown.** `shown`. A scene the person initialed carries `initialed`. A scene without it was not reviewed one by one.
 3. **Whether the person was represented.** `representation.type` is `counsel`, `union` or `none`. It MUST be present. `none` means neither counsel nor a union took part, and is a complete answer.
 4. **What a representative attests,** when there is one. The representative is listed in `attesting` and named in `attested_by`.
-5. **How the person is known.** `person.assurance` is `self`, `reviewed`, `verified` or `attested`. `attested` means an advocate vouches for the person and the likeness registry did not check the person itself.
+5. **How the person is known.** `person.assurance`, with one of the four words of 7.1.
 
 | Field | Meaning |
 |---|---|

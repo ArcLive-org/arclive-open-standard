@@ -4,7 +4,12 @@ The version of the specification is at the top of [`SPEC.md`](SPEC.md). The kit'
 
 ## Unreleased
 
-Changes to the kit. The specification and the schemas are the same.
+### The specification
+
+* **The four words of `person.assurance` are defined** (7.1), so that no two registries use them differently: `self`, `reviewed`, `verified` and `attested`. Each says what was done, and none includes another. `verified` needs a check of legal identity, and `reviewed` needs a person who looked. The schemas are the same. **A claim that says `verified` with no such check no longer holds to the specification.**
+* A person's record may be held by a service that checks people, as well as by a likeness registry (7.1).
+
+### The kit
 
 * **The service's notice is small, and follows Standard Webhooks 1.0.0.** It says which job is done and which version it made. The caller fetches the Atlas, the key file and the report with its own key, for an hour. Before, the notice carried all three, under a signature of the kit's own. **This breaks the earlier form:** the headers are now `webhook-id`, `webhook-timestamp` and `webhook-signature`, and a caller's secret is `whsec_` and 24 to 64 random bytes in base64.
 * The service does not follow a redirect, waits 15 seconds for an answer, and stops on `410`.
