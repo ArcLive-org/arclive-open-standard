@@ -17,7 +17,7 @@ ENDED = ("withdrawn", "expired")
 
 
 def check(claim, atlas):
-    """The six checks on a claim and its Atlas. Returns (errors, notes)."""
+    """The seven checks on a claim and its Atlas. Returns (errors, notes)."""
     errors, notes = [], []
     say = lambda n, text: errors.append(f"{n}: {text}")
     # 6
@@ -65,6 +65,12 @@ def check(claim, atlas):
     person = claim["person"]
     if person["assurance"] == "reviewed" and person["human_reviewed"] is not True:
         say(4, "assurance is reviewed, and human_reviewed is not true (7.1)")
+    # 7
+    waits = [x["scene"] for x in claim["scope"]["scenes"] if x["status"] == "waiting"]
+    if claim["status"] not in ENDED and bool(waits) != ((claim.get("check") or {}).get("result") == "waiting"):
+        say(7, f"{', '.join(waits)} is waiting, and check.result does not say so" if waits else "check.result is waiting, and no scene is")
+    if waits and claim["status"] not in ENDED:
+        notes.append(f"7: not yet covered, and not refused: {', '.join(waits)}. A person has to read it first")
     # 5
     active = {x["scene"] for x in claim["scope"]["scenes"] if x["status"] == "active"} if claim["status"] not in ENDED else set()
     for b in atlas["world"].get("bindings", []):
@@ -78,7 +84,7 @@ def check(claim, atlas):
 
 
 def check_entries(later, later_atlas, earlier, earlier_atlas):
-    """The three checks on two entries of one claim."""
+    """The four checks on two entries of one claim."""
     errors = []
     say = lambda n, text: errors.append(f"entries {n}: {text}")
     if later["id"] != earlier["id"] or later["entry"] <= earlier["entry"]:
@@ -95,6 +101,8 @@ def check_entries(later, later_atlas, earlier, earlier_atlas):
         sid = x["scene"]
         if sid in was and sid in now and was[sid] != now[sid] and not x.get("changed"):
             say(2, f"the fingerprint of {sid} differs between the two versions, and the entry does not say it changed")
+        if sid in before and before[sid]["status"] == "waiting" and x.get("hash") == before[sid].get("hash") and not x.get("changed"):
+            say(4, f"{sid} was waiting, and the entry with its answer does not say it changed")
         if sid in before and x.get("initialed") != before[sid].get("initialed"):
             say(3, f"what the person initialed on {sid} is not what the earlier entry says")
     for sid in before:

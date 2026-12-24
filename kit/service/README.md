@@ -23,6 +23,7 @@ If no notice comes, ask with the same `GET`. It answers whether or not a notice 
   "readings": 2,
   "join": "union",
   "added": [{ "name": "stretcher", "kind": "thing" }],
+  "renamed": [{ "element": "el:...", "from": "THE PILOT", "confirmed_by": "writer" }],
   "notify": { "url": "https://caller.example/arclive" }
 }
 ```
@@ -43,6 +44,7 @@ If no notice comes, ask with the same `GET`. It answers whether or not a notice 
 - `parent` and `key` are for a later draft. With both, each element, scene and variant that is still in the script keeps its identifier, and only the scenes that changed are read (ARCLIVE 0.2.0 draft, 3.6).
 - `readings` is 2 unless the caller asks for 1. Two readings are joined: `union` keeps what either found, `agreed` only what both found. With one, every condition comes back marked for the writer to confirm.
 - `added` (optional) lists names the writer adds: `{ name, kind }`, where `kind` is `character`, `thing`, `clothing` or `group`. Each is found on the pages in every scene, read again or not, and its element says `by: writer` (5.1). A name that is not on the pages is left out, and the report says so.
+- `renamed` (optional) lists earlier names that the writer or the production confirmed: `{ element, from, confirmed_by }`, where `confirmed_by` is `writer` or `production`. Give `at: { atlas, atlas_version }` too when the name changed in an earlier version. The report of a job lists what to ask about in `unsure.renamed`.
 - `people` (optional) is the writer's own list of characters. `rejections` (optional) lists records of the parent the writer has rejected.
 - `quotes` (optional) is `false` for an Atlas without quotes (5.3 of the 0.2.0 draft): each citation carries the first and last word of its span instead, and the Atlas says `citations: "by-block"`. Off by default. A writer who wants to show the Atlas around before the script is out asks for it. A later job given such an Atlas as its parent, with its key, gets the quotes back from the pages and the salt.
 

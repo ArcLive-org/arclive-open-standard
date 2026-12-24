@@ -24,7 +24,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 
 import { parseFountain } from '../issuer/src/fountain.ts';
 import { parseFdx } from '../issuer/src/fdx.ts';
-import { finish, prepare, type AddedName, type Issued, type IssueInput, type Script } from '../issuer/src/issue.ts';
+import { finish, prepare, type AddedName, type ConfirmedName, type Issued, type IssueInput, type Script } from '../issuer/src/issue.ts';
 import { SectionReading } from '../issuer/src/sections.ts';
 import type { ScriptBlock } from '../issuer/src/blocks.ts';
 import { applyLayout, type PdfLayout } from '../issuer/src/layout.ts';
@@ -165,6 +165,14 @@ class Refused extends Error {
 function bytesOf(s: Record<string, unknown>, what: string): Uint8Array {
   if (typeof s.data !== 'string' || !s.data || !/^[A-Za-z0-9+/\r\n]+={0,2}\s*$/.test(s.data)) throw new Refused(400, `${what} needs data: the file, in base64`);
   return new Uint8Array(Buffer.from(s.data, 'base64'));
+}
+
+/** The earlier names somebody confirmed, out of a request. */
+function renamedOf(v: unknown): ConfirmedName[] {
+  const text = (x: unknown): x is string => typeof x === 'string' && !!x.trim();
+  const ok = (c: ConfirmedName) => text(c?.element) && text(c.from) && ['writer', 'production'].includes(c.confirmed_by) && (c.at === undefined || (text(c.at?.atlas) && text(c.at.atlas_version)));
+  if (!Array.isArray(v) || !v.every(ok)) throw new Refused(400, 'renamed needs a list of { element, from, confirmed_by }, where confirmed_by is writer or production, and at { atlas, atlas_version } for an earlier version');
+  return v.map((c: ConfirmedName) => ({ element: c.element, from: c.from, confirmed_by: c.confirmed_by, ...(c.at ? { at: { atlas: c.at.atlas, atlas_version: c.at.atlas_version } } : {}) }));
 }
 
 /** The names the writer adds, out of a request. */
@@ -405,6 +413,7 @@ export function createService(o: ServiceOptions): { server: Server; jobs: Map<st
           ...(Array.isArray(body.people) ? { people: body.people as IssueInput['people'] } : {}),
           ...(Array.isArray(body.rejections) ? { rejections: body.rejections as string[] } : {}),
           ...(body.added !== undefined ? { added: addedOf(body.added) } : {}),
+          ...(body.renamed !== undefined ? { renamed: renamedOf(body.renamed) } : {}),
           // a job choice, off by default: an Atlas without quotes (5.2)
           ...(body.quotes === false ? { quotes: false } : {}),
         };

@@ -24,6 +24,14 @@ The rest of this list comes from a first-time implementer's faults, found on the
 * `since` is the scene in which a variant first holds (5.11). The text named another scene.
 * A condition first stated in a later scene makes a second variant (5.11). A `version` is a whole number. A condition in a namespace is written `x-<name>:<word>` (5.2). A `removed` scene in a consent keeps the last fingerprint it had (7.5).
 
+The next five answer questions the first-time implementers left open.
+
+* **Clothing ends only when the script says so** (5.6). Before, any new clothing ended the clothing before it, so a coat took the gloves off. New clothing that plainly replaces the old, such as "now in a tuxedo", counts as the script saying so, and is recorded as a change.
+* **A scene in a consent may be `waiting`** (7.5, 7.7): it changed, and a person has to read it before the likeness registry can answer. It is not yet covered, and it is not a refusal. Before, a likeness registry issued nothing until the last scene was read. `check.result` has the same word. 12.1 has a check 7 on a claim and a check 4 on two entries.
+* **An element may carry `renamed`** (5.1): earlier names that the writer or the production confirmed, each with the version in which it changed and the role that confirmed it, and never a person's name. 12.1 has a check 12 on an Atlas and its parent.
+* 7.7 says who confirms a character's new name: the writer or the production, and not the person who is portrayed.
+* A `term` may give its start, as `2027-03-01/P2Y` (7.5).
+
 ### The tools and the examples
 
 * `tools/claim_checks.py` makes the checks on a claim and its Atlas, and on two entries. `tools/fits.py` checks a file against its schema.
@@ -38,7 +46,8 @@ The rest of this list comes from a first-time implementer's faults, found on the
 * **A person can add a name** to the issuer's list (`added` in `finish()`, and in a job). It is found on the pages in every scene, whether or not the scene is read again, and its element says `by: writer` (5.1).
 * **A vehicle no longer goes missing from a scene** whose action line says it is moving, when a heading says so too.
 * The first time a script shows a thing, a change shown there leaves both states: whole, then torn.
-* New clothing ends the clothing before it, and no longer a key on a string.
+* Clothing stays on until the reading records that it came off. New clothing no longer ends it.
+* **A person can confirm an earlier name** (`renamed` in `finish()`, and in a job). The element carries it from then on (5.1).
 * A draft can have any label, such as "Blue revision", and not only a number.
 * The report lists what was renamed, and ages stated in different words. The command line takes `--made person`.
 * `kit/NEW-VERSIONS.md`: a suggestion for how a new version, or a change to a consent, reaches other tools.

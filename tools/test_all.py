@@ -208,6 +208,35 @@ def atlas_tests(omc):
     claim_catches(4, "a signed claim that rests on standing terms", lambda c: c["terms"].update(kind="policy"))
     claim_catches(4, "reviewed with no person who looked", lambda c: c["person"].update(assurance="reviewed", human_reviewed=False))
     claim_catches(6, "an unsigned claim that does not say it is a test", lambda c: c.pop("test"))
+    # a scene that waits for a person (7.7)
+    held = copy.deepcopy(entries[1])
+    turned = next(x for x in held["scope"]["scenes"] if x.get("changed"))
+    turned["status"], held["check"]["result"] = "waiting", "waiting"
+    found, notes = check_claim(held, v["2"])
+    report(not found and not valid(held, claims) and any("not refused" in n for n in notes), "a scene may wait for a person, and that is no refusal", found + valid(held, claims))
+    claim_catches(7, "a waiting scene the check does not speak of", lambda c: c["check"].update(result="within"), claim=held, of="2")
+    claim_catches(7, "a check that waits for no scene", lambda c: c["check"].update(result="waiting"), claim=entries[1], of="2")
+    answered = copy.deepcopy(entries[1])
+    answered["entry"] = held["entry"] + 1
+    report(not check_entries(answered, v["2"], held, v["2"]), "the entry with the answer follows the entry that waits", check_entries(answered, v["2"], held, v["2"]))
+    for x in answered["scope"]["scenes"]:
+        x.pop("changed", None)
+    found = check_entries(answered, v["2"], held, v["2"])
+    report(any(e.startswith("entries 4:") for e in found), "entry check 4 catches an answer that does not say the scene changed", found)
+
+    # an earlier name somebody confirmed (5.1)
+    older = copy.deepcopy(v["2"])
+    by_kind(older, "character")["renamed"] = [{"from": "THE NURSE", "atlas": older["id"], "atlas_version": "2", "confirmed_by": "writer"}]
+    report(not valid(older) and not check(older), "a confirmed earlier name fits the schema", valid(older) + check(older))
+    newer = copy.deepcopy(v["3"])
+    newer["parent"]["fingerprint"] = fingerprint(older)
+    report(any(e.startswith("12:") for e in check_parent(newer, older)[0]), "parent check 12 catches a confirmed name that was dropped", check_parent(newer, older)[0])
+    by_kind(newer, "character")["renamed"] = by_kind(older, "character")["renamed"]
+    report(check_parent(newer, older)[0] == [], "a confirmed name that was carried passes", check_parent(newer, older)[0])
+    named = copy.deepcopy(older)
+    by_kind(named, "character")["renamed"][0]["confirmed_by"] = "Dana"
+    report(bool(valid(named)), "the schema refuses a person's name as the role that confirmed it")
+
     refuse = lambda label, claim: report(bool(valid(claim, claims)), "the schema refuses " + label)
     refuse("a signed consent with no instrument", {k: x for k, x in signed.items() if k != "instrument"})
     report("instrument" not in open_call and not valid(open_call, claims), "a consent under standing terms needs no instrument", valid(open_call, claims))
@@ -219,6 +248,7 @@ def atlas_tests(omc):
         report(not found and from_omc(json.loads(json.dumps(to_omc(doc)))) == doc, "to OMC and back, nothing lost: " + label, found)
     round_trip("the example Atlas", atlas)
     round_trip("the example Atlas at version 3", v["3"])
+    round_trip("a confirmed earlier name", older)
 
     def every_kind(d):
         for i, (kind, extra) in enumerate((("sound", {"essential": True, "essential_by": "person"}), ("group", {"count": 6}), ("world-rule", {}), ("character", {"is_kind": True}),

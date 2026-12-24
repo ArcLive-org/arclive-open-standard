@@ -141,6 +141,12 @@ def check(atlas, parent):
     for x in parent.get("structures", []):
         if json.dumps(x, sort_keys=True) not in have:
             errors.append(f"11: structure record {x.get('id')} is not carried unchanged")
+    # 12: an earlier name that somebody confirmed stays on its element (5.1)
+    for e in parent["world"]["elements"]:
+        have = (elements.get(e["id"]) or {}).get("renamed", [])
+        for x in e.get("renamed", []):
+            if x not in have:
+                errors.append(f"12: {e['id']} no longer says that its earlier name was confirmed")
     return errors, questions
 
 

@@ -421,7 +421,7 @@ The first Atlas made for a script has no parent. Every Atlas after it names the 
 2. It keeps the identifier of every element, scene and variant that is the same thing in the new Atlas, whatever the script now calls it.
 3. It gives a new identifier only to a thing the parent does not hold. A new identifier is random and is never built from a name (3.2).
 4. It carries every element of the parent into the new Atlas. An element the script no longer shows is marked `retired` and is never deleted. A retired identifier is never given to another thing. It carries every omitted scene, with its records, as 5.12 says.
-5. It carries forward, unchanged, every record whose `by` is `writer`, every `declared` fact, and every reading the writer confirmed, for as long as the lines the record cites are in the script. The writer's rejections are carried the same way (3.7).
+5. It carries forward, unchanged, every record whose `by` is `writer`, every `declared` fact, and every reading the writer confirmed, for as long as the lines the record cites are in the script. The writer's rejections are carried the same way (3.7). It carries every entry of an element's `renamed` (5.1).
 6. For a scene whose fingerprint is the same as in the parent, it carries forward every fact, change and `when` of the parent that cites the scene, each with its identifier. It leaves one out, or adds one, only by a correction (3.7).
 7. It carries every extension block, structure record and `detached` entry of the parent that it does not know, unchanged (14).
 
@@ -593,6 +593,7 @@ An **element** is anything that exists inside the story's world. Its `kind` is o
 | `essential` | No | `true` when the element matters to the story by the test below. Never `false`. |
 | `essential_by` | With `essential` | What gave the tag: `rules`, `person` or `model` |
 | `by` | No | Who recorded the element: `script`, `writer` or an envoy, as on a fact (5.2) |
+| `renamed` | No | The earlier names of the element that somebody confirmed (below) |
 | `member_of` | No | A list of elements this one belongs to: a person's group, or the kind this element is one of (below) |
 | `is_kind` | No | `true` on an element that stands for a kind and not for one person, thing or act |
 | `count` | On a `group` only | How many are in the group, where the pages give a number |
@@ -638,6 +639,21 @@ An invented example. A dancer's heel turn decides two contests, a foghorn warns 
 ```
 
 **One record per thing.** An element is recorded once, however many names or headings the script gives it, whatever condition it is in and whoever uses it. A room that three headings name is one place. A dress that is whole in one scene and torn in another is one element with two variants (5.11). A dress that one character wears and then another wears is one element with two uses, and that alone makes no variant.
+
+**A confirmed new name.** **[review]** When the script gives an element another name, the element keeps its identifier (3.2). An issuer that ties the two names together can be wrong, so the writer or the production says whether they are one element. When one of them has, the element carries it in `renamed`, a list with one entry for each earlier name:
+
+| Member | Required | Meaning |
+|---|---|---|
+| `from` | Yes | The earlier name |
+| `atlas`, `atlas_version` | Yes | The Atlas version in which the name changed: the first one that has the new name |
+| `confirmed_by` | Yes | The role that confirmed it: `writer` or `production` |
+
+An entry names a role and never a person. An earlier name the script no longer uses, and that no entry lists, has not been confirmed. Every later version carries the list unchanged (3.6), and MAY add to it.
+
+```json
+{ "id": "el:harbor-pilot", "kind": "character", "names": ["TEODORA"],
+  "renamed": [{ "from": "THE PILOT", "atlas": "https://issuer.example/atlas/tide", "atlas_version": "2", "confirmed_by": "writer" }] }
+```
 
 **What an Atlas does not claim.** An Atlas records what the script describes. It never claims that a list of what a character wears is everything the character has on.
 
@@ -901,7 +917,7 @@ A scene's `elements` lists who and what is in the scene. An entry holds identifi
 
 A look is read from the scene's entries. It is not a variant, it has no identifier and it is not stored on the character. It lists what the script puts on or in the hands of the character, and never claims to be a whole outfit (5.1). Two scenes show a character in the same look when both parts are the same.
 
-**Clothes.** **[review]** A script seldom says when clothes come off. What the script puts on a character stays on until the script takes it off, or until a later scene names other clothing on the character. From that scene on, the earlier clothing is no longer worn.
+**Clothes.** **[review]** A script seldom says when clothes come off. What the script puts on a character stays on until the script says it is off. New clothing alone does not end the clothing before it: a character in gloves who puts on a coat is in gloves and a coat. New clothing that plainly replaces the old does, and counts as the script saying so: a character in a raincoat who is "now in a tuxedo" is no longer in the raincoat. An issuer records the end as a change of `worn_by` to `none` (5.7), and cites the line that says it.
 
 **Read, or carried.** Clothing that is carried forward into a scene whose lines do not show it is marked `carried: true` in that scene's entry. A reader of the Atlas can then tell what was read from the scene from what was assumed. `carried` appears only on an entry that has `worn_by`, and is never `false`: an entry without it was read from the scene.
 
@@ -1320,14 +1336,15 @@ The claim is a claim document (8.2) with `claim: "consent"`. Beside the fields e
 
 The agreed terms themselves are the signed document in `instrument`. Under `confirm` nothing is signed for the use, so a claim need not carry one. A claim never holds a use the person rules out, and never says which term a use fell outside.
 
-**What the scope says.** `usages` are categories of use from the list the likeness registry publishes. `territory` is `worldwide`, or the places the terms name, in words. `term` is a length of time in the form of ISO 8601, such as `P2Y` for two years. Where the terms name no other start, it runs from the `issued_at` of the first entry. **[review]**
+**What the scope says.** `usages` are categories of use from the list the likeness registry publishes. `territory` is `worldwide`, or the places the terms name, in words. `term` is a length of time in the form of ISO 8601, such as `P2Y` for two years. Where the terms name no other start, it runs from the `issued_at` of the first entry. A producer who plans to shoot later can name a start in the terms, and `term` then gives the start and the length, in the same standard's form: `2027-03-01/P2Y`. **[review]**
 
-**Scenes.** `hash` is the scene's fingerprint in the Atlas version the entry names. For a `removed` scene it is the last fingerprint the scene had. `initialed` is `{ at, hash }`: when the person initialed the scene at signing, and the scene's fingerprint then. It is carried unchanged into every later entry. `changed` is true when the scene changed since the entry before (7.7). A scene's `status` is:
+**Scenes.** `hash` is the scene's fingerprint in the Atlas version the entry names. For a `removed` scene it is the last fingerprint the scene had. `initialed` is `{ at, hash }`: when the person initialed the scene at signing, and the scene's fingerprint then. It is carried unchanged into every later entry. `changed` is true when the scene changed since the last entry that gave it a status other than `waiting` (7.7). A scene's `status` is:
 
 | `status` | Meaning |
 |---|---|
 | `active` | The consent covers the portrayal in this scene |
 | `outside` | In this Atlas version, the use in this scene is outside the terms (7.7) |
+| `waiting` | The scene changed, and a person has to read it before the likeness registry can answer (7.7). It is not yet covered. It is not a refusal. |
 | `declined` | The person declined this scene at signing |
 | `removed` | The scene is no longer in the Atlas |
 
@@ -1430,7 +1447,7 @@ The likeness registry holds those terms, and the claim does not. So nobody can r
 
 An invented example. A person rules out smoking, and agrees to play Pell in two scenes. In the next version Pell strikes a match and burns a letter in one of them, and lights a cigarette in the other. Both scenes changed. The first is within the terms: nothing the person ruled out takes place. The second is `outside`. The entry says which scene, and never says why.
 
-**A new name.** A character the writer renames keeps its identifier, so a consent follows it (3.6). The name stands in every cue and in most action lines, so every scene with the character changes, and every one waits for the check. An issuer that ties a new name to an old record SHOULD tell the writer, and a likeness registry SHOULD see that a person confirmed it.
+**A new name.** A character the writer renames keeps its identifier, so a consent follows it (3.6). The name stands in every cue and in most action lines, so every scene with the character changes, and every one waits for the check. An issuer that ties a new name to an old record SHOULD tell the writer, and a likeness registry SHOULD check that the writer or the production confirmed it is the same character. The Atlas says so in the character's `renamed` (5.1). The person who is portrayed is not asked: a new name is within the terms.
 
 **What the check rests on.** Below the `pages` level a likeness registry cannot read the action or the dialogue. There the check rests on the production's undertaking, which the production gave once in the brief the claim names (7.4, 7.5). Nothing is asked of the production when a version changes.
 
@@ -1441,12 +1458,21 @@ An invented example. A person rules out smoking, and agrees to play Pell in two 
 | `unchanged` | No scene in scope changed | Every scene keeps its status |
 | `within` | Every changed scene is within the terms | Every scene keeps its status. The consent stands. Nobody is asked. |
 | `outside` | The use in at least one changed scene is outside the terms | That scene's status is `outside`. The other scenes keep their status. |
+| `waiting` | The check is not finished: at least one changed scene waits for a person to read it | That scene's status is `waiting`. A changed scene that has its answer has the status the answer gives it. |
 
 A scene whose status is `outside` is not covered in that version. The terms never reached that use. A render tool MUST NOT use the scene until a later entry lists it `active`: after a version in which the use is within the terms, or after the person and the production amend the terms. Nobody is asked to initial it.
 
 What a likeness registry does when a scene is outside the terms, whom it tells, in what order and how long it waits, is its own process. It may offer to put the scene to the person, or to find someone else for it. This specification records the outcome only.
 
-**Between a new version and its entry.** An entry speaks for the version it names. In a later version, a scene is covered when its fingerprint there is the `hash` in the latest entry. A scene that changed waits for the entry that records the check, and is covered once an entry pinned to that version lists it `active`. A likeness registry SHOULD answer within seconds where its check is sure. Where a person has to read a scene before the likeness registry can answer, it MUST tell the production that the check is waiting and when the answer is due, and it issues no entry until then. The scenes that did not change stay covered while the production waits. A likeness registry SHOULD publish how long such a reading takes it.
+**Between a new version and its entry.** An entry speaks for the version it names. In a later version, a scene is covered when its fingerprint there is the `hash` in the latest entry. A scene that changed waits for the entry that records the check, and is covered once an entry pinned to that version lists it `active`. A likeness registry SHOULD answer within seconds where its check is sure. The scenes that did not change stay covered while the production waits.
+
+**A scene that waits for a person.** **[review]** Some scenes need a person to read them before the likeness registry can answer. It MUST then tell the production when the answer is due. It SHOULD issue the entry at once, with that scene `waiting`, so that the answers it already has reach the production. When the reading is done it issues the next entry, pinned to the same Atlas version, which gives the scene its status.
+
+* `waiting` means not yet covered. A render tool MUST NOT use the scene until a later entry lists it `active`.
+* `waiting` is not a refusal, and a Reader MUST NOT show it as one. It says that the answer is not in, and nothing about what the answer will be. The entry never says what in the scene needs a person.
+* `waiting` stands only in an entry that carries `check` with the result `waiting`. The first entry of a consent never has it.
+
+A likeness registry SHOULD publish how long such a reading takes it.
 
 A likeness registry MUST NOT record a check it did not make. `check.read` MUST NOT name a level above what the likeness registry read, or above what the brief disclosed. This specification does not say how the check is made.
 
@@ -1707,7 +1733,8 @@ A Reader given an Atlas and its parent MUST also check that:
 8. every rejection in the parent is in the Atlas, unless an `add` whose `by` is `writer` names its `target`, or no block of the Atlas has the fingerprint in its `cite.block` and `parent.salt` is `kept`. Where `parent.salt` is `new`, a missing rejection is shown to the writer as a question and is not an error,
 9. no rejected record is in the Atlas: no fact or change from the block in a rejection's `cite.block` has the element, attribute and value of its `record`,
 10. every scene of the parent that was omitted, or that is omitted in the Atlas, is in the Atlas with its identifier and `scene_number`, and an omitted scene's records and fingerprints are those of the version its `omitted.last_live` names,
-11. every extension block, structure record and `detached` entry of the parent is in the Atlas unchanged, on the same record or in `detached`, unless the Atlas's issuer knows the namespace and wrote the block again with a later `written_against`.
+11. every extension block, structure record and `detached` entry of the parent is in the Atlas unchanged, on the same record or in `detached`, unless the Atlas's issuer knows the namespace and wrote the block again with a later `written_against`,
+12. every entry of an element's `renamed` in the parent is in the Atlas unchanged, on the same element.
 
 A Reader makes these checks from the two documents. It needs no script and no salt.
 
@@ -1718,13 +1745,15 @@ A Reader given a claim and the Atlas it is about MUST check that:
 3. each scene's `hash` in the claim equals that scene's `hash` in that version,
 4. a consent names its terms: a `confirm` claim's terms are of kind `policy` or `agreement`, a claim whose terms are of kind `agreement` names the same firm in `terms.held_by`, `advocate.ref` and `attesting`, and a `sign` claim's are of kind `agreed` and it was shown at the `scenes` level or above,
 5. a binding that depicts a person names a consent whose latest entry is `active`, and which lists the scene with status `active` and with the fingerprint the scene has in the version the Reader works from,
-6. the claim does not carry `test`, and the key that sealed it is not a test key.
+6. the claim does not carry `test`, and the key that sealed it is not a test key,
+7. a consent has a scene whose status is `waiting` when its `check.result` is `waiting`, and only then. It does not hold for a last entry (7.5), which carries no `check`.
 
 A Reader given two Atlas versions and the claim entries pinned to each SHOULD check that:
 
 1. the later entry carries `check`,
 2. every scene in scope whose fingerprint differs between the two versions has `changed` in the later entry,
-3. each `initialed` in the later entry is the one in the earlier entry.
+3. each `initialed` in the later entry is the one in the earlier entry,
+4. a scene that was `waiting` in the earlier entry, and has the same fingerprint in the later one, has `changed` there.
 
 A structure record an Atlas carries MAY name an earlier version of that Atlas, or an Atlas it was made from, because an issuer carries a record unchanged (3.6). A Reader shows such a record as written against that earlier version, and MUST NOT read its marks as marks on this one.
 

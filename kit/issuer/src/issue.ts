@@ -53,6 +53,9 @@ export interface IssueInput {
    *  read again, and its element says `by: writer` (5.1). A name that is not on the pages is left out, and the report
    *  says so. A name the Atlas already has adds nothing. */
   added?: readonly AddedName[];
+  /** optional: earlier names that the writer or the production confirmed are the same element (5.1). The report lists what
+   *  to ask about under `unsure.renamed`. */
+  renamed?: readonly ConfirmedName[];
   /** false for an Atlas without quotes (5.2): each citation carries the span of its words, and the Atlas says
    *  citations: by-block. Default true. */
   quotes?: boolean;
@@ -65,6 +68,15 @@ export interface IssueInput {
 export interface AddedName {
   name: string;
   kind: 'character' | 'thing' | 'clothing' | 'group';
+}
+
+/** An earlier name somebody confirmed: which element, the name it had, and the role of who says so. */
+export interface ConfirmedName {
+  element: string;
+  from: string;
+  confirmed_by: 'writer' | 'production';
+  /** the version in which the name changed, when that is an earlier one than this */
+  at?: { atlas: string; atlas_version: string };
 }
 
 export interface Prepared {
@@ -216,6 +228,26 @@ export interface Issued {
 /** The writer's added names, each as the line of a reading that names an element. */
 const addedLines = (added: readonly AddedName[]): PassLine[] => readPassLines(added.map((a, i) => `E ${a.kind} added${i + 1} ${JSON.stringify(a.name.replace(/\s+/g, ' ').trim())}`).join('\n'));
 
+/** Earlier names that somebody confirmed: the parent's entries as they were, and then the new ones (5.1; 3.6, rule 5). */
+function confirmNames(parent: Atlas | null, atlas: Atlas, confirmed: readonly ConfirmedName[], notes: string[]): void {
+  const here = new Map(atlas.world.elements.map((e) => [e.id, e] as const));
+  const was = new Map((parent?.world.elements ?? []).map((e) => [e.id, e] as const));
+  for (const e of was.values()) {
+    const now = here.get(e.id);
+    if (e.renamed && now) now.renamed = e.renamed.map((x) => ({ ...x }));
+  }
+  for (const c of confirmed) {
+    const e = here.get(c.element);
+    const leave = (why: string) => notes.push(`The confirmed earlier name ${JSON.stringify(c.from)} was left out: ${why}.`);
+    if (!e || e.status === 'retired') leave('no element of this version has that identifier');
+    else if (!c.at && !was.get(c.element)?.names.includes(c.from)) leave('the version before does not call the element that, so say in which version the name changed');
+    else {
+      const entry = { from: c.from, atlas: c.at?.atlas ?? atlas.id, atlas_version: c.at?.atlas_version ?? atlas.version, confirmed_by: c.confirmed_by };
+      if (!e.renamed?.some((x) => x.from === entry.from && x.atlas === entry.atlas && x.atlas_version === entry.atlas_version)) e.renamed = [...(e.renamed ?? []), entry];
+    }
+  }
+}
+
 /** STEP TWO: the Atlas, from one answer or from two answers to the same prompt. Two are joined first: `union` keeps
  *  what either found, `agreed` keeps what both found. An empty answer is right when prepare() gave null. */
 export function finish(input: IssueInput, answers: readonly string[], join: 'union' | 'agreed' = 'union'): Issued {
@@ -242,6 +274,7 @@ export function finish(input: IssueInput, answers: readonly string[], join: 'uni
   const atlas = made.atlas;
   const known = new Set(parent?.world.elements.map((e) => e.id));
   Object.assign(atlas.work, madeOf(input, parent, !parent || !!answer.trim(), atlas.world.elements.some((e) => e.by === 'writer' && !known.has(e.id))));
+  confirmNames(parent, atlas, input.renamed ?? [], made.notes);
   const labeled = carryLabeled(parent, atlas);
   if (labeled.carried) made.notes.push(`Carried, unchanged: ${labeled.carried} block${labeled.carried === 1 ? '' : 's'} another implementer added under its own label.`);
   if (labeled.detached) made.notes.push(`Moved to detached: ${labeled.detached} block${labeled.detached === 1 ? '' : 's'} whose record left this version.`);
@@ -274,7 +307,7 @@ export function finish(input: IssueInput, answers: readonly string[], join: 'uni
   const nowNamed = new Map(atlas.world.elements.filter((e) => e.status !== 'retired').map((e) => [e.id, e] as const));
   const renamed = (parent?.world.elements ?? []).flatMap((was) => {
     const e = was.status === 'retired' ? undefined : nowNamed.get(was.id);
-    return !e || !was.names.length || e.names.some((n) => was.names.some((w) => plain(w) === plain(n))) ? [] : [{ id: e.id, kind: e.kind, was: was.names[0], now: e.names[0] }];
+    return !e || !was.names.length || e.names.some((n) => was.names.some((w) => plain(w) === plain(n))) || e.renamed?.some((x) => x.atlas === atlas.id && x.atlas_version === atlas.version) ? [] : [{ id: e.id, kind: e.kind, was: was.names[0], now: e.names[0] }];
   });
   const ages = atlas.world.elements.flatMap((e) => {
     const said = e.facts.filter((f) => f.attribute === 'age' && typeof f.value === 'string');

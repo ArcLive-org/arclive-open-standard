@@ -62,6 +62,14 @@ export interface AtlasVariant {
     scenes: string[];
 }
 export type MadeBy = 'rules' | 'person' | 'model' | 'mix';
+export interface Renamed {
+    from: string;
+    /** the Atlas version in which the name changed */
+    atlas: string;
+    atlas_version: string;
+    /** a role, and never a person */
+    confirmed_by: 'writer' | 'production';
+}
 export interface AtlasElement {
     id: string;
     kind: 'character' | 'place' | 'thing' | 'clothing' | 'group' | 'action' | 'sound' | 'event' | 'world-rule';
@@ -78,6 +86,8 @@ export interface AtlasElement {
     one_per_scene?: true;
     /** who recorded it, where that was the writer and not a reading (5.1) */
     by?: 'writer';
+    /** earlier names that the writer or the production confirmed are the same element (5.1) */
+    renamed?: Renamed[];
     within?: string;
     facts: AtlasFact[];
     variants?: AtlasVariant[];
@@ -294,7 +304,6 @@ interface Working {
     worn_by?: string;
     held_by?: string;
     location?: string;
-    wornScene?: number;
     lastCondition?: string;
 }
 type Use = (typeof USE_ATTRIBUTES)[number];
@@ -1215,7 +1224,6 @@ export function exportAtlas(input: ExportInput): ExportResult {
         at: number;
         value: string;
     }>>());
-    const replaced = starts.map(() => new Set<string>());
     const hasCondition = new Set<string>();
     const push = <T>(map: Map<string, T[]>, id: string, item: T) => {
         if (!map.has(id))
@@ -1460,19 +1468,8 @@ export function exportAtlas(input: ExportInput): ExportResult {
                 changes.push({ id, element: el.id, attribute, prior: before ?? UNSTATED, result: value, at: momentOf[k], origin: sceneIds[k], ...causeOf(change), evidence: cite(at, quote), verification: 'script' });
             }
             w[attr] = value;
-            if (attr === 'worn_by') {
-                w.wornScene = k;
-                // new clothing ends the clothing worn before it (5.6). A key on a string is a thing, and stays on
-                if (other && el.kind === 'clothing') {
-                    for (const [id, x] of work) {
-                        if (x !== w && x.el.kind === 'clothing' && x.worn_by === other.id && x.wornScene !== k) {
-                            x.worn_by = undefined;
-                            replaced[k].add(id);
-                        }
-                    }
-                }
-            }
-            else if (attr === 'held_by') {
+            // new clothing does not end the clothing before it: the script says when clothing comes off (5.6)
+            if (attr === 'held_by') {
                 if (value !== NONE)
                     w.location = undefined;
             }
@@ -1486,7 +1483,7 @@ export function exportAtlas(input: ExportInput): ExportResult {
         }
         for (const [id, w] of work) {
             const before = enter[k].get(id)?.worn_by;
-            const wearers = new Set([...(before && !replaced[k].has(id) ? [before] : []), ...(usesIn[k].get(id) ?? []).filter((u) => u.attr === 'worn_by').map((u) => u.value)]);
+            const wearers = new Set([...(before ? [before] : []), ...(usesIn[k].get(id) ?? []).filter((u) => u.attr === 'worn_by').map((u) => u.value)]);
             for (const who of wearers) {
                 if (who !== NONE && inPerson[k].has(who) && !isIn(k, id)) {
                     there(k, id, firstAt.get(`${k}|${who}`) ?? starts[k], 'presentByUse');
@@ -1602,7 +1599,7 @@ export function exportAtlas(input: ExportInput): ExportResult {
         const before = enter[k].get(id);
         const seq: Record<Use, string[]> = { worn_by: [], held_by: [], location: [] };
         for (const a of USE_ATTRIBUTES) {
-            const v = a === 'worn_by' && replaced[k].has(id) ? undefined : before?.[a];
+            const v = before?.[a];
             if (v)
                 seq[a].push(v);
         }
@@ -2142,6 +2139,10 @@ const RULES: Array<[
     [/^world\.elements\[\]\.essential_by$/, oneOf('rules', 'person', 'model')],
     [/^world\.elements\[\]\.by$/, oneOf('writer')],
     [/^world\.elements\[\]\.member_of\[\]$/, isId],
+    [/^world\.elements\[\]\.renamed\[\]\.from$/, (v) => (v.trim() && v.length <= 200 && !/[\r\n]/.test(v) ? null : 'not a name of one line')],
+    [/^world\.elements\[\]\.renamed\[\]\.atlas$/, isId],
+    [/^world\.elements\[\]\.renamed\[\]\.atlas_version$/, (v) => (WHOLE.test(v) ? null : 'not a whole number')],
+    [/^world\.elements\[\]\.renamed\[\]\.confirmed_by$/, oneOf('writer', 'production')],
     [/^world\.elements\[\]\.subtype$/, oneOf('vehicle', 'furnishing', 'greenery')],
     [
         /^world\.elements\[\]\.names\[\]$/,

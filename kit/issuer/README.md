@@ -118,7 +118,7 @@ The key file names the fingerprint of its Atlas. A tool that changes the Atlas a
 
 An Atlas that passes every check can still be wrong. The checks find a string that is not on the pages. They do not find a thing the reading missed. Read the Atlas scene by scene beside the script, and read these lists in the report, under `unsure`:
 
-* `renamed`: what the pages now call by another name, and the reading tied to its old record. **Have a person confirm each one before a consent relies on it.** A consent names a character by identifier, so it follows the character to the new name.
+* `renamed`: what the pages now call by another name, and the reading tied to its old record. **Have the writer or the production confirm each one before a consent relies on it**, and give the answer in `renamed` (below). A consent names a character by identifier, so it follows the character to the new name.
 * `ages`: characters whose age is stated in different words in different places. This issuer makes no variant for an age (5.11, rule 8).
 * `conditions`, `variants` and `unconfirmed`: what one reading alone found, or read from a cause.
 * `carried`: what was kept from the parent and not found again.
@@ -160,6 +160,16 @@ const done = finish({ script, issuer, parent, key, added: [{ name: 'stretcher', 
 ```
 
 The name is found on the pages in every scene, whether or not the scene is read again. Its element says `by: writer` (5.1), and every later version keeps it (3.6). A name that is not on the pages is left out, and the report says so. `kind` is `character`, `thing`, `clothing` or `group`. The command-line tool has no option for this yet.
+
+## A new name somebody confirms
+
+The report lists under `unsure.renamed` each element the pages now call something else. When the writer or the production says it is the same one, finish again with the same answers and say so:
+
+```ts
+const done = finish({ script, issuer, parent, key, renamed: [{ element: 'el:...', from: 'THE PILOT', confirmed_by: 'writer' }] }, answers);
+```
+
+The element then carries the earlier name, this version and the role that confirmed it (5.1), and every later version keeps them. When the answer comes after a version was handed out, give it with the next one, and say in which version the name changed: `at: { atlas, atlas_version }`. The command-line tool has no option for this yet.
 
 ## Two readings, and what the writer confirms
 

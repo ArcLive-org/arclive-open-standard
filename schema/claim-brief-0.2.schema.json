@@ -283,10 +283,11 @@
                         "enum": [
                           "active",
                           "outside",
+                          "waiting",
                           "declined",
                           "removed"
                         ],
-                        "description": "active: the consent covers the portrayal in this scene. outside: in this Atlas version the use in this scene is outside the terms. declined: the person declined this scene at signing. removed: the scene is no longer in the Atlas. A scene the production omitted keeps its status and carries omitted: true."
+                        "description": "active: the consent covers the portrayal in this scene. outside: in this Atlas version the use in this scene is outside the terms. waiting: the scene changed and a person has to read it before the likeness registry can answer. It is not yet covered, and it is not a refusal. declined: the person declined this scene at signing. removed: the scene is no longer in the Atlas. A scene the production omitted keeps its status and carries omitted: true."
                       },
                       "hash": {
                         "$ref": "#/$defs/Hash",
@@ -316,7 +317,7 @@
                       },
                       "changed": {
                         "type": "boolean",
-                        "description": "True when the scene changed since the entry before."
+                        "description": "True when the scene changed since the last entry that gave it a status other than waiting."
                       }
                     }
                   }
@@ -632,9 +633,10 @@
                   "enum": [
                     "unchanged",
                     "within",
-                    "outside"
+                    "outside",
+                    "waiting"
                   ],
-                  "description": "unchanged: no scene in scope changed. within: every changed scene is within the terms. outside: the use in at least one changed scene is outside the terms."
+                  "description": "unchanged: no scene in scope changed. within: every changed scene is within the terms. outside: the use in at least one changed scene is outside the terms. waiting: the check is not finished, because at least one changed scene waits for a person to read it."
                 },
                 "read": {
                   "$ref": "#/$defs/Visibility",
