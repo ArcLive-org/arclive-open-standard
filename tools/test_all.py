@@ -73,6 +73,19 @@ def atlas_tests(omc):
             found = valid(json.load(open(path, encoding="utf-8")), claims)
             report(not found, f"{os.path.basename(path)} fits the schema", found)
 
+    # an authorship claim says who attested (8.2)
+    consent = load("examples/night-shift.consent.json")
+    authorship = {k: consent[k] for k in ("arclive", "document", "id", "issuer", "issued_at", "entry", "status", "seal", "test") if k in consent}
+    authorship.update(claim="authorship", role="writer", about={"work": atlas["id"], "from_script_hash": atlas["work"]["script"]["hash"]})
+    by = lambda *roles: {**authorship, "attesting": [{"role": r, "ref": "party:1"} for r in roles]}
+    for role in ("writer", "issuer", "third-party"):
+        report(not valid(by(role), claims), f"an authorship claim that the {role} attested fits the schema", valid(by(role), claims))
+    report(bool(valid(authorship, claims)), "the schema refuses an authorship claim that does not say who attested")
+    report(bool(valid(by("writer", "third-party"), claims)), "the schema refuses an authorship claim with two attesting parties")
+    report(not check_claim(by("issuer"), atlas)[0] and any("8: the issuer attested" in n for n in check_claim(by("issuer"), atlas)[1]), "claim_checks says when the writer is not the one who attested")
+    report(any(e.startswith("8:") for e in check_claim(by("writer", "issuer"), atlas)[0]), "claim_checks catches an authorship claim with two attesting parties")
+    report(bool(valid(by("counsel"), claims)), "the schema refuses an attesting role that is not one of the three")
+
     def changed(f):
         doc = copy.deepcopy(atlas)
         f(doc)

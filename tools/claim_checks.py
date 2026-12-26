@@ -17,7 +17,7 @@ ENDED = ("withdrawn", "expired")
 
 
 def check(claim, atlas):
-    """The seven checks on a claim and its Atlas. Returns (errors, notes)."""
+    """The eight checks on a claim and its Atlas. Returns (errors, notes)."""
     errors, notes = [], []
     say = lambda n, text: errors.append(f"{n}: {text}")
     # 6
@@ -28,6 +28,13 @@ def check(claim, atlas):
         say(6, "the seal is example/unsigned, which seals nothing, and the claim does not carry test")
     else:
         notes.append("6: the seal was not verified here, nor whether its key is a test key")
+    # 8
+    if claim.get("claim") == "authorship":
+        by = claim.get("attesting") or []
+        if len(by) != 1 or by[0].get("role") not in ("writer", "issuer", "third-party"):
+            say(8, "an authorship claim names exactly one attesting party, whose role is writer, issuer or third-party (8.2)")
+        elif by[0]["role"] != "writer":
+            notes.append(f"8: the {by[0]['role']} attested, and not the writer. It MUST NOT be shown as the writer's own statement")
     if claim.get("claim") != "consent":
         notes.append("the checks on an Atlas are for a consent. An authorship claim names a work and a draft (8.1)")
         return errors, notes

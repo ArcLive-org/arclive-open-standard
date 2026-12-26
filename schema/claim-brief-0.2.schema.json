@@ -892,12 +892,35 @@
                 "translator"
               ]
             },
+            "attesting": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "description": "Who attested to the writer's authorship (8.2). One party. Two parties who attest make two claims.",
+              "items": {
+                "type": "object",
+                "required": ["role", "ref"],
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "enum": ["writer", "issuer", "third-party"],
+                    "description": "writer: the writer, to their own authorship. issuer: a person who works for the claim's issuer, and who is not a writer of the work. third-party: anybody else."
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "An identifier the claim's issuer can trace to that party. It may be opaque."
+                  },
+                  "signed_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            },
             "process": {
               "type": "string"
             }
           },
           "required": [
-            "role"
+            "role",
+            "attesting"
           ]
         }
       ],

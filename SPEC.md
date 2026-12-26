@@ -166,7 +166,7 @@ The Proof part of ARCLIVE follows the Metistry open specification, and does not 
 | [Atomic State Entry](https://github.com/Metistry-Dev/metistry/blob/main/spec/02-terminology.md#atomic-state-entry), in the [PROVES](https://github.com/Metistry-Dev/metistry/blob/main/spec/02-terminology.md#proves) structure | The shape of an ARCLIVE change (5.7) |
 | [Nexus Seal](https://github.com/Metistry-Dev/metistry/blob/main/spec/02-terminology.md#nexus-seal) | What seals a claim (8.5) |
 | [Meta Key](https://github.com/Metistry-Dev/metistry/blob/main/spec/02-terminology.md#meta-key) | A link to evidence an Atlas does not hold (8.6) |
-| [Attesting Party](https://github.com/Metistry-Dev/metistry/blob/main/spec/02-terminology.md#attesting-party) | A signatory to consent or authorship (7.5) |
+| [Attesting Party](https://github.com/Metistry-Dev/metistry/blob/main/spec/02-terminology.md#attesting-party) | A signatory to consent or authorship (7.5, 8.2) |
 
 An implementation does not need to run Metistry software to conform to ARCLIVE. "Metistry" and "Nexus Seal" are trademarks of their owner and are used here descriptively.
 
@@ -1517,9 +1517,9 @@ Two records answer two different questions.
 
 | | Authorship claim | Provenance record |
 |---|---|---|
-| Says | These people wrote this work | These are the pages of this draft, and this draft came after that one |
+| Says | This writer wrote this work, and who attested to it: the writer, or another party (8.2) | These are the pages of this draft, and this draft came after that one |
 | About | A work, from the first draft it covers | One draft of the script |
-| Made | When a writer attests. A new entry only when that changes: a writer joins, leaves or withdraws | For every draft, attested or not |
+| Made | When a writer attests, or when another party attests to a writer's authorship. A new entry only when that changes: a writer joins, leaves or withdraws, or the other party takes the attestation back | For every draft, attested or not |
 | Chain | Its own earlier entries | The draft before |
 | In the Atlas | `proof.authorship` | `proof.provenance` |
 
@@ -1557,7 +1557,23 @@ A claim that its person or its writer takes back is `withdrawn`. **[review]**
 
 **A test.** A claim's issuer MAY issue claims to test a system. Each carries `test: true`, is sealed with a key that seals nothing else, and is served at an address that no real claim could have. Its key's entry in the published list says it is a test key. A Reader MUST NOT rely on a claim that carries `test`, and MUST refuse a claim without `test` whose seal was made with a test key. A test is never logged with a seal registry's real entries.
 
-**What an authorship claim says.** It says that a writer of the work attested to the authorship of the work, from the draft that `about.from_script_hash` names (8.1). It carries `role`. It MAY name the writer in `writer`, and only when the writer agreed to be named there. A claim without `writer` does not say who attested, and a Reader MUST NOT present it as if it did. An issuer issues no authorship claim when nobody has attested.
+**What an authorship claim says.** It says that somebody attested to a writer's authorship of the work, from the draft that `about.from_script_hash` names (8.1). `role` says what that writer did: `writer`, `co-writer`, `adapter` or `translator`. The claim MAY name the writer in `writer`, and only when the writer agreed to be named there. A claim without `writer` does not say who the writer is, and a Reader MUST NOT present it as if it did. An issuer issues no authorship claim when nobody has attested.
+
+**Who attested.** An authorship claim MUST carry `attesting`, a list of exactly one attesting party, as `{ role, ref, signed_at }`. Two parties who attest make two claims, so either can take its own back.
+
+| `attesting.role` | Who attested |
+|---|---|
+| `writer` | The writer, to their own authorship |
+| `issuer` | A person who works for the claim's issuer, and who is not a writer of the work |
+| `third-party` | Anybody else |
+
+An automatic check is attested by whoever runs it, so one that the claim's issuer runs has the role `issuer`. The check itself is a method and never an attesting party.
+
+`ref` is an identifier that the claim's issuer can trace to the person or the organization. It MAY be opaque, and it SHOULD be when that party has not agreed to be named. `signed_at` is when they attested, and is optional.
+
+* A writer attests only to their own authorship. An issuer MUST NOT use the role `writer` for a statement that someone else made for the writer.
+* Another party MAY attest whether or not the writer has. Its claim does not say that the writer attested, signed or agreed to anything.
+* A Reader that shows an authorship claim MUST show which of the three attested. It MUST NOT show an attestation by the issuer or a third party as the writer's own.
 
 A claim is never edited. Each change of state (a new Atlas version checked, a scene found outside the terms, amended terms, a withdrawal, an expiry) is a new entry with the next `entry` number and its own seal, whose `parent` names the seal before it. The address serves the latest entry. The claim's issuer keeps every earlier entry and serves it on request.
 
@@ -1752,7 +1768,8 @@ A Reader given a claim and the Atlas it is about MUST check that:
 4. a consent names its terms: a `confirm` claim's terms are of kind `policy` or `agreement`, a claim whose terms are of kind `agreement` names the same firm in `terms.held_by`, `advocate.ref` and `attesting`, and a `sign` claim's are of kind `agreed` and it was shown at the `scenes` level or above,
 5. a binding that depicts a person names a consent whose latest entry is `active`, and which lists the scene with status `active` and with the fingerprint the scene has in the version the Reader works from,
 6. the claim does not carry `test`, and the key that sealed it is not a test key,
-7. a consent has a scene whose status is `waiting` when its `check.result` is `waiting`, and only then. It does not hold for a last entry (7.5), which carries no `check`.
+7. a consent has a scene whose status is `waiting` when its `check.result` is `waiting`, and only then. It does not hold for a last entry (7.5), which carries no `check`,
+8. an authorship claim names exactly one attesting party, with its role (8.2).
 
 A Reader given two Atlas versions and the claim entries pinned to each SHOULD check that:
 
