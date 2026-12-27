@@ -9,6 +9,7 @@ The version of the specification is at the top of [`SPEC.md`](SPEC.md). The kit'
 * **The four words of `person.assurance` are defined** (7.1), so that no two registries use them differently: `self`, `reviewed`, `verified` and `attested`. Each says what was done, and none includes another. `verified` needs a check of legal identity, and `reviewed` needs a person who looked. The schemas are the same. **A claim that says `verified` with no such check no longer holds to the specification.**
 * A person's record may be held by a service that checks people, as well as by a likeness registry (7.1).
 * **An authorship claim names who attested** (8.2). It carries `attesting`, with one party whose role is `writer`, `issuer` or `third-party`. Before, an authorship claim was made only when a writer attested, and it did not say so. Now another party can attest to a writer's authorship, and a Reader must not show that as the writer's own statement. **This breaks the earlier form:** an authorship claim without `attesting` no longer fits the schema.
+* **Seals and witnesses are signed with ML-DSA** (2.2, 8.5). For a Nexus Seal the methods are those of Metistry section 7.4.1, and a new witness should sign with ML-DSA-44, as tlog-cosignature recommends. Seals made before stay as they are.
 
 The rest of this list comes from a first-time implementer's faults, found on the files of this repository alone.
 

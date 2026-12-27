@@ -135,7 +135,7 @@ Neither proof contains an entry.
 
 **The head.** A seal registry publishes its **head** at a fixed address: the log's name, the number of entries, the tree fingerprint, and the seal registry's signature over the three. A head has the form of a checkpoint (c2sp.org/tlog-checkpoint).
 
-**Witnesses.** A **witness** keeps the last head it signed for each log it follows. Given a new head and a consistency proof from the head it holds, a witness checks the proof and adds its own dated signature (c2sp.org/tlog-witness, c2sp.org/tlog-cosignature). A witness sees heads and proofs. It never sees an entry. A witness MUST NOT sign a head that does not extend the last head it signed for that log.
+**Witnesses.** A **witness** keeps the last head it signed for each log it follows. Given a new head and a consistency proof from the head it holds, a witness checks the proof and adds its own dated signature (c2sp.org/tlog-witness, c2sp.org/tlog-cosignature). A new witness SHOULD sign with ML-DSA-44, as tlog-cosignature recommends. A witness sees heads and proofs. It never sees an entry. A witness MUST NOT sign a head that does not extend the last head it signed for that log.
 
 A seal registry MUST say, where it publishes its head, which witnesses sign its heads, or that none does.
 
@@ -1643,7 +1643,7 @@ What MUST be sealed:
 
 Everything else MAY be sealed. Changes to an Atlas, depictions and unpaid usage events otherwise live in append-only storage, where updates create new versions and history is kept.
 
-An implementation that seals MUST publish the public keys needed to verify its seals.
+An implementation that seals MUST publish the public keys needed to verify its seals. For a Nexus Seal, the signature methods are those of [Metistry specification section 7.4.1](https://github.com/Metistry-Dev/metistry/blob/main/spec/07-proof-of-change.md#signature-methods).
 
 Verification is federated, as Metistry section 7.5 describes. An implementation that seals MAY run its own verifier and name it in a seal reference's `verifier` field. Metistry's verifier can check any Nexus Seal whose keys are published.
 
