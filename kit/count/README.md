@@ -92,6 +92,8 @@ Three ways of making the list, each run once on two feature screenplays that not
 
 **What is counted:** every person, group, place, thing, piece of clothing and vehicle the pages make part of the story's world, whether or not it matters to the story (section 5.1 of the specification).
 
+The figures below were measured on the version before this one. New figures will follow.
+
 | Script A | The rules | The sorted count | One full reading |
 |---|---|---|---|
 | People who speak | 35 of 35 | 35 of 35 | 35 of 35 |

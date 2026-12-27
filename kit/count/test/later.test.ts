@@ -102,8 +102,8 @@ test('two things under one name, told apart in the earlier draft, stay two with 
 
 test('a named action is a kind, each time it is done is one of that kind, and a later draft keeps them apart', () => {
   const scene = (place: string, line: string): string => `INT. ${place} - DAY\n\n${line}\n\nADA\nAgain.\n`;
-  const gym = scene('GYM', 'Ada lands a high kick.'), hall = scene('HALL', 'Bram lands a high kick.'), yard = scene('YARD', 'Ada tries a high kick and falls.');
-  const one = input([gym, hall].join('\n'));
+  const studio = scene('STUDIO', 'Ada lands a high kick.'), hall = scene('HALL', 'Bram lands a high kick.'), yard = scene('YARD', 'Ada tries a high kick and falls.');
+  const one = input([studio, hall].join('\n'));
   const found = itemsOf(one.script.blocks);
   const keep = found.items.find((x) => /high kick/.test(x.name))!;
   Object.assign(keep, { keep: true, essential: 'person' });
@@ -117,7 +117,7 @@ test('a named action is a kind, each time it is done is one of that kind, and a 
   assert.deepEqual([at(first, kind.id), each.map((e) => at(first, e.id)), each.map((e) => e.member_of)], [[], [[1], [2]], [[kind.id], [kind.id]]]);
   assert.ok(kicks(first).every((e) => e.essential && e.essential_by === 'person'));
 
-  const two = { ...input([gym, yard, hall].join('\n')), parent: first.atlas, key: first.key };
+  const two = { ...input([studio, yard, hall].join('\n')), parent: first.atlas, key: first.key };
   const plan = prepare(two);
   assert.deepEqual([plan.toRead, plan.from.map((s) => s && first.atlas.world.scenes.findIndex((x) => x.id === s) + 1)], [[1], [1, null, 2]]);
   const later = laterDraft(itemsOf(two.script.blocks), first.atlas, plan.toRead, plan.from);
@@ -132,7 +132,7 @@ test('a named action is a kind, each time it is done is one of that kind, and a 
 
 test('what a person says of an action done in several scenes holds for each time it is done', () => {
   const scene = (place: string, line: string): string => `INT. ${place} - DAY\n\n${line}\n\nADA\nAgain.\n`;
-  const one = input([scene('GYM', 'Ada lands a high kick.'), scene('HALL', 'Bram lands a high kick.'), scene('YARD', 'Ada tries a low kick.')].join('\n'));
+  const one = input([scene('STUDIO', 'Ada lands a high kick.'), scene('HALL', 'Bram lands a high kick.'), scene('YARD', 'Ada tries a low kick.')].join('\n'));
   const found = itemsOf(one.script.blocks);
   const [high, low] = ['high kick', 'low kick'].map((n) => found.items.find((x) => x.name.endsWith(n))!);
   for (const x of [high, low]) Object.assign(x, { keep: true, kind: 'action', essential: 'person' });
@@ -151,8 +151,8 @@ test('what a person says of an action done in several scenes holds for each time
 
 test('something that happens is an event: one element in every scene that names it, and kept by a later draft', () => {
   const scene = (place: string, line: string): string => `INT. ${place} - DAY\n\n${line}\n\nADA\nAgain.\n`;
-  const gym = scene('GYM', 'The power cut hits. Ada holds a brass lantern.'), hall = scene('HALL', 'The power cut goes on.'), yard = scene('YARD', 'Bram waits.');
-  const one = input([gym, hall].join('\n'));
+  const studio = scene('STUDIO', 'The power cut hits. Ada holds a brass lantern.'), hall = scene('HALL', 'The power cut goes on.'), yard = scene('YARD', 'Bram waits.');
+  const one = input([studio, hall].join('\n'));
   const found = itemsOf(one.script.blocks);
   const cut = found.items.find((x) => /power cut/i.test(x.name))!;
   Object.assign(cut, { keep: true, kind: 'event', essential: 'person' });
@@ -164,7 +164,7 @@ test('something that happens is an event: one element in every scene that names 
   const at = (w: typeof first, id: string) => w.atlas.world.scenes.flatMap((s, i) => (s.elements.some((x) => x.element === id) ? [i + 1] : []));
   assert.deepEqual(events(first).map((e) => [e.essential, e.essential_by, at(first, e.id)]), [[true, 'person', [1, 2]]]);
 
-  const two = { ...input([gym, yard, hall].join('\n')), parent: first.atlas, key: first.key };
+  const two = { ...input([studio, yard, hall].join('\n')), parent: first.atlas, key: first.key };
   const plan = prepare(two);
   const later = laterDraft(itemsOf(two.script.blocks), first.atlas, plan.toRead, plan.from);
   const second = finish({ ...two, made }, [answerOf(later.found.items, by(later.found))]);

@@ -7,8 +7,8 @@
 //   - A place is named by the scene heading (the issuer's own heading reading).
 //   - Everything else is a noun phrase in an action paragraph, found by compromise (MIT, runs in Node and in a
 //     browser). A phrase is split where the library joined several: at and, or, & and commas ("Tomas & Ines" is
-//     two people), at "of" before a name (the arms of Sensei Okoro), and at a verb it read as a noun after a name
-//     ("Tomas bows" is Tomas). List numbering ("3) Mavo Quill") is dropped.
+//     two people), at "of" before a name (the arms of Maestro Ilves), and at a verb it read as a noun after a name
+//     ("Tomas nods" is Tomas). List numbering ("3) Mavo Quill") is dropped.
 //   - A phrase gets a kind from a word list (clothing, a vehicle, an animal, a sort of person, a group of people), from
 //     a name that acts or that the library knows as a person's, from a verb just before it (held, worn), or from the
 //     main sense of its head word in WordNet (wordnet.ts). Otherwise it has no kind, and the person sorts it.
@@ -49,7 +49,7 @@ export interface Mention {
   by: string | null;
   /** the phrase has a word in capitals in it */
   cap: boolean;
-  /** every word is a name's (Tomas, Sensei Okoro, Mavo Quill): no the or a, each word with a capital */
+  /** every word is a name's (Tomas, Maestro Ilves, Mavo Quill): no the or a, each word with a capital */
   name: boolean;
   /** a noun stands before the head word (the map case) */
   compound: boolean;
@@ -133,7 +133,7 @@ const kindOf = (head: string, raw: string, verb: string | null, person: boolean,
   // the word as written first: "bleachers" is a made thing, though "bleacher" is a person
   const type = nounType(raw) ?? nounType(head);
   const many = raw !== head || several;
-  // a word whose first sense is a person but which also names a thing ("pop", "bourbon", "hanger") is left to the
+  // a word whose first sense is a person but which also names a thing ("pop", "hanger") is left to the
   // other rules; WordNet's groups are not used, since its first group sense is often furniture or a heap ("table", "pile")
   if (PERSON.has(head) || ROLE.has(head) || (type === 'person' && !alsoThing(raw) && !SOUND.has(raw))) return many && groups ? 'group' : 'person';
   if (type === 'animal') return 'animal';
@@ -202,7 +202,7 @@ function partsOf(terms: Term[], split = true): Term[][] {
     // list numbering and a joining word at the start are not part of the name
     if (!cur.length && (NUMBERING.test(raw) || JOIN.has(w) || raw === '&')) return;
     if (JOIN.has(w) || raw === '&') return close();
-    // the arms of Sensei Okoro: the name is its own phrase
+    // the arms of Maestro Ilves: the name is its own phrase
     if (w === 'of' && terms[i + 1] && nameWord(terms[i + 1])) return close();
     // a man in a raincoat, the boos of the crowd: two things, each its own phrase; "a crate of oranges" stays one
     const next = terms[i + 1];
@@ -319,7 +319,7 @@ function phrases(text: string, sw?: Switches): Phrase[] {
         name,
         // a name is a person's when the library knows it as one, or when it does something ("Mavo Quill performs")
         // but not a sound or a sign in capitals ("a LOUD POP", "LOUD MUSIC", "HELP WANTED")
-        // nor a country, a city or an event ("Lisbon", "LISBON GYM", "... Rowing Championships")
+        // nor a country, a city or an event ("Lisbon", "LISBON STATION", "... Rowing Championships")
         person: name && !within && !SOUND.has(raw) && !terms.some((x) => (has(x, 'Adjective') && !(misread && x === end)) || has(x, 'Gerund') || has(x, 'Verb') || has(x, 'Place') || nounType(bare(x.text)) === 'location') && !ABSTRACT.has(nounType(raw) ?? '') && (terms.some((x) => has(x, 'Person')) || (on(sw, 'name-acts') && verbLike(next))),
         // "a 60 kg FRENCH FENCER" is one person
         // and "another half-dozen fencers" are several

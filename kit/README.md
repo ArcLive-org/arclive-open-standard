@@ -15,6 +15,8 @@
 
 An Atlas can be made in three ways, and each can stand alone. A **person** can go through the result of any of them, and decides what is essential.
 
+The figures below were measured on the version before this one. New figures will follow.
+
 | | What it does | Elements found | Entries that are no element | Listed twice | Cost a script |
 |---|---|---|---|---|---|
 | **The free rules** (`count/`) | Code finds the names and joins them. No model. | 449 of 794 (57%) | 94 | 163 | nothing |

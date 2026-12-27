@@ -26,7 +26,7 @@ export function nounType(word: string): string | undefined {
 /** the types that name no thing a person can see, hold, wear, enter or ride */
 export const ABSTRACT = new Set(['act', 'attribute', 'cognition', 'event', 'feeling', 'motive', 'phenomenon', 'process', 'quantity', 'relation', 'shape', 'state', 'time']);
 
-/** one of the word's other senses is a thing: a made thing, a food, a substance or a natural object ("pop", "bourbon") */
+/** one of the word's other senses is a thing: a made thing, a food, a substance or a natural object ("pop") */
 export function alsoThing(word: string): boolean {
   if (!made) made = new Set(ALSO_MADE.split(' '));
   const w = word.toLowerCase();

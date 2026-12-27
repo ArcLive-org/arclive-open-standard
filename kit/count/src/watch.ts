@@ -190,7 +190,7 @@ export function watch(mentions: readonly Mention[], sw?: Switches): Watched {
     if (w.length === 1) {
       const ends = [...chars].filter(([n]) => n.split(' ').pop() === t);
       if (ends.length === 1) return ends[0][1];
-      // a short name only one speaker has, as any word of the cue: Okoro and Sensei for SENSEI OKORO
+      // a short name only one speaker has, as any word of the cue: Ilves and Maestro for MAESTRO ILVES
       if (name && is('short-name')) {
         const any = [...chars].filter(([n]) => n.split(' ').includes(t));
         if (any.length === 1) return any[0][1];
@@ -337,8 +337,8 @@ export function watch(mentions: readonly Mention[], sw?: Switches): Watched {
       }
     }
     if (m.kind === 'group' && is('group-words')) {
-      // a group is the same group only by the same words: "the team" alone never joins the ferry team to the
-      // Olympic team
+      // a group is the same group only by the same words: "the crew" alone never joins the stage crew to the
+      // night crew
       const same = groupsBy.get(said);
       const g = same && m.det !== 'another' ? same : make('group', m.text);
       put(g, m);

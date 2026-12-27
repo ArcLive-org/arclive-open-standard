@@ -77,35 +77,35 @@ test('possibly missed: a thing the count reached in three scenes that the Atlas 
 });
 
 // people landing in things, actions offered as things, and groups
-const gym = parseFountain(`INT. GYM - DAY
+const choir = parseFountain(`INT. CHAPEL - DAY
 
-Tomas bows to the class. Bastier turns. The arms of Sensei Okoro hold him.
+Tomas nods to the choir. Bastier turns. The arms of Maestro Ilves drop.
 
-SENSEI OKORO
+MAESTRO ILVES
 Again.
 
 TOMAS
-Yes, Sensei.
+Yes, Maestro.
 
 INT. HALL - NIGHT
 
-3) Mavo Quill performs. The team watches. Okoro and Tomas bow. A wave of pain runs through him.
+3) Mavo Quill performs. The crew watches. Ilves and Tomas nod. A wave of dread runs through him.
 
-SENSEI OKORO
+MAESTRO ILVES
 Up.
 
 EXT. STREET - NIGHT
 
-The ferry team waits. Tomas picks up a crate of bourbon. A LOUD POP.
+The stage crew waits. Tomas picks up a crate of lemons. A LOUD POP.
 
 TOMAS
 Go.
 `).blocks;
 
 test('a name that matches a speaker is that speaker, and a trailing verb, list numbering and "and" are not part of a name', () => {
-  const { items } = itemsOf(gym);
+  const { items } = itemsOf(choir);
   const things = items.filter((x) => ['thing', 'clothing', 'vehicle', 'unsorted'].includes(x.kind)).map((x) => [x.name, ...x.also].join(' | '));
-  assert.ok(!things.some((t) => /tomas|okoro|sensei|bastier|bows|turns/i.test(t)), things.join('\n'));
+  assert.ok(!things.some((t) => /tomas|ilves|maestro|bastier|nods|turns/i.test(t)), things.join('\n'));
   const quill = items.find((x) => /Mavo Quill/.test(x.name));
   assert.ok(quill && quill.kind === 'character' && quill.keep, JSON.stringify(quill));
   assert.ok(!/^3\)/.test(quill!.name), quill!.name);
@@ -115,17 +115,17 @@ test('a name that matches a speaker is that speaker, and a trailing verb, list n
 });
 
 test('a group of people is a group, and a grouping word alone does not join two groups', () => {
-  const { items } = itemsOf(gym);
+  const { items } = itemsOf(choir);
   const groups = items.filter((x) => x.kind === 'group');
-  assert.ok(groups.some((g) => /the class/i.test(g.name)), groups.map((g) => g.name).join(', '));
-  assert.ok(groups.some((g) => /^the team$/i.test(g.name)) && groups.some((g) => /ferry team/i.test(g.name)), groups.map((g) => `${g.name} | ${g.also}`).join(', '));
-  assert.ok(!items.some((x) => x.kind === 'character' && !x.speaker && /pop|bourbon/i.test(x.name)), items.map((x) => x.name).join(', '));
+  assert.ok(groups.some((g) => /the choir/i.test(g.name)), groups.map((g) => g.name).join(', '));
+  assert.ok(groups.some((g) => /^the crew$/i.test(g.name)) && groups.some((g) => /stage crew/i.test(g.name)), groups.map((g) => `${g.name} | ${g.also}`).join(', '));
+  assert.ok(!items.some((x) => x.kind === 'character' && !x.speaker && /pop|lemons/i.test(x.name)), items.map((x) => x.name).join(', '));
 });
 
 test('an act, a feeling or a quantity is not offered as a thing', () => {
-  const { items } = itemsOf(gym);
+  const { items } = itemsOf(choir);
   const kept = items.filter((x) => x.keep && !x.speaker).map((x) => x.name);
-  assert.ok(!kept.some((n) => /pain|wave/i.test(n)), kept.join(', '));
+  assert.ok(!kept.some((n) => /dread|wave/i.test(n)), kept.join(', '));
 });
 
 // one thing or two, places, speakers under two cues, and what the pages signal
@@ -406,7 +406,7 @@ test('two of the same sort are two entries of one kind, and the kind is in no sc
 });
 
 test('an action and a sound are listed only when a person says so', () => {
-  const act = parseFountain(`INT. GYM - DAY\n\nAda lands a high kick. A groan.\n\nADA\nAgain.\n\nINT. HALL - NIGHT\n\nBram lands a high kick.\n\nBRAM\nDone.\n`).blocks;
+  const act = parseFountain(`INT. STUDIO - DAY\n\nAda lands a high kick. A groan.\n\nADA\nAgain.\n\nINT. HALL - NIGHT\n\nBram lands a high kick.\n\nBRAM\nDone.\n`).blocks;
   const found = itemsOf(act);
   const kicks = found.items.filter((x) => /kick/.test(x.name));
   const groan = found.items.find((x) => /groan/.test(x.name));
